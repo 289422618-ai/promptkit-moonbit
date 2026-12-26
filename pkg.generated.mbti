@@ -1,0 +1,70 @@
+// Generated file, DON'T EDIT IT
+package "sans/promptkit"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn dedupe(Array[Entry]) -> Array[Entry]
+
+pub fn duplicate_ids(Array[Entry]) -> Array[String]
+
+pub fn export_json(Array[Entry]) -> String
+
+pub fn export_markdown(Array[Entry]) -> String
+
+pub fn extract_variables(String) -> Array[String]
+
+pub fn fill_template(String, Map[String, String]) -> FillResult
+
+pub fn filter_by_category(Array[Entry], String) -> Array[Entry]
+
+pub fn filter_by_tag(Array[Entry], String) -> Array[Entry]
+
+pub fn find_by_id(Array[Entry], String) -> Entry?
+
+pub fn json_escape(String) -> String
+
+pub fn parse_library(String) -> Array[Entry]
+
+pub fn search(Array[Entry], String) -> Array[Entry]
+
+pub fn sort_by_id(Array[Entry]) -> Array[Entry]
+
+pub fn sort_by_title(Array[Entry]) -> Array[Entry]
+
+pub fn stats(Array[Entry]) -> Stats
+
+pub fn validate(Array[Entry]) -> Array[String]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Entry {
+  id : String
+  title : String
+  category : String
+  tags : Array[String]
+  body : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FillResult {
+  text : String
+  missing : Array[String]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Stats {
+  total : Int32
+  categories : Int32
+  tags : Int32
+  total_body_chars : Int32
+  with_variables : Int32
+}
+
+// Type aliases
+
+// Traits

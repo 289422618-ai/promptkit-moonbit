@@ -1,0 +1,5 @@
+import {
+  "sans/promptkit" @lib,
+}
+
+pkgtype(kind: "executable")
