@@ -124,6 +124,19 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opa
 .toast{display:flex;align-items:center;gap:8px;background:#33263d;color:#fff;box-shadow:0 14px 34px rgba(51,38,61,.32)}
 .toast svg{width:16px;height:16px;flex:none}
 @media(prefers-reduced-motion:reduce){.card{animation:none}*{transition:none!important;scroll-behavior:auto!important}}
+
+/* 0.7.1 资源库参考收尾：CTA层次/字体搭配/配色对比（原创实现） */
+:root{--mut:#7a688c}
+h1{font-weight:800;letter-spacing:-.02em}
+.sub{line-height:1.65}
+.stat b,#count b{font-variant-numeric:tabular-nums}
+#count b{color:#e14f8f}
+.chip b{color:#e14f8f}
+.btn-pink{box-shadow:0 8px 20px rgba(255,111,174,.38)}
+.btn-ghost{font-weight:600}
+.row .copy{font-weight:800;letter-spacing:.02em}
+.row button:not(.copy){color:var(--mut)}
+.stylecard .cp{font-weight:800}
 </style>
 </head>
 <body><div class="wrap">
