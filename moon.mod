@@ -1,10 +1,10 @@
 name = "sans/promptkit"
 
-version = "0.1.0"
+version = "0.2.0"
 
 readme = "README.md"
 
-repository = ""
+repository = "https://github.com/289422618-ai/promptkit-moonbit"
 
 license = "MIT"
 

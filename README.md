@@ -1,14 +1,48 @@
 # PromptKit — 提示词库文本工具（MoonBit）
 
-作者：San's · 许可证：MIT
+> GitHub: https://github.com/289422618-ai/promptkit-moonbit
+>
+> MoonBit 线上开源黑客松 2026–2027 · 十二月赛参赛项目（报名初审已通过）
+>
+> 作者：San's · 许可证：MIT · 版本：0.2.0
 
 一个零依赖的 MoonBit 库 + 可运行示例，用来管理纯文本提示词库：
 解析、搜索、按标签/分类筛选、提取并填充 `{{变量}}`、去重、校验、
-统计，以及导出 Markdown（可回读）/ JSON。
+统计、频次分析，以及导出 Markdown（可回读）/ JSON。
 
 适合把散落在文档里的视频/图片提示词整理成一个可搜索、可复用、
 可批量换角色/车型/场景的库——例如 200+ 条提示词的个人库，
 一条模板换个变量就能生成新提示词，缺变量时明确报出来，不会静默出错。
+
+## 目录
+
+- [为什么不用文档/表格管提示词](#为什么不用文档表格管提示词)
+- [快速开始](#快速开始)
+- [输入格式](#输入格式)
+- [API](#api)
+- [示例输出](#示例输出)
+- [架构设计](#架构设计)
+- [项目结构](#项目结构)
+- [已知边界](#已知边界)
+- [路线图](#路线图)
+- [参与贡献](#参与贡献)
+- [许可证](#许可证)
+
+## 为什么不用文档/表格管提示词
+
+| 需求 | 文档/表格 | PromptKit |
+|---|---|---|
+| 按关键词+标签找一条 | 全文搜索靠运气 | `search` / `search_all`（多词 AND）+ 标签/分类精确筛选 |
+| 一条模板换角色/车型复用 | 手工改字，容易漏改 | `{{变量}}` 提取与填充，缺变量明确报告 |
+| 库大了查重复、查缺标签 | 人眼逐条看 | `dedupe` / `duplicate_ids` / `validate` 一键清单 |
+| 看哪些标签/分类最常用 | 无 | `tag_counts` / `category_counts` 频次表 |
+| 整库换一套变量批量生成 | 逐条复制粘贴 | `variable_names` 先列全库变量，填一次渲染整库 |
+| 接网页/其他工具 | 导出格式不稳定 | `export_json`；`export_markdown` 可回读（round-trip） |
+| 中英文混排元数据 | 格式各写各的 | `tags:`/`标签：`、`category:`/`分类：` 都认 |
+
+边界也很明确：这是一个**文本库处理库**，不是 AI 生成工具——
+不调用任何模型 API、不联网、不读文件（见[已知边界](#已知边界)），
+边界小、能跑、能测，不堆功能。
 
 ## 快速开始
 
@@ -24,7 +58,7 @@ moon version
 
 ```bash
 moon run cmd/main   # 可运行示例：解析→搜索→填充→导出 JSON
-moon test           # 11 个黑盒测试
+moon test           # 15 个黑盒测试
 moon check          # 类型检查
 ```
 
@@ -59,7 +93,9 @@ category: 视频
 - 第一个标题之前的文字视为前言，忽略。支持 CRLF 换行。
 - 完整样例见 [`examples/sample.txt`](examples/sample.txt)。
 
-## API（`promptkit.mbt`）
+## API
+
+核心库 `promptkit.mbt`：
 
 | 函数 | 作用 |
 |---|---|
@@ -77,11 +113,23 @@ category: 视频
 | `export_markdown(entries)` | 导回文本库格式，解析结果与原条目一致（round-trip） |
 | `export_json(entries)` / `json_escape(s)` | 导出 JSON 数组 / 转义字符串 |
 
+分析模块 `analytics.mbt`（0.2.0 新增）：
+
+| 函数 | 作用 |
+|---|---|
+| `search_all(entries, query)` | 多词 AND 搜索，如 `"night 汽车"` 两词都要命中 |
+| `tag_counts(entries)` | 标签频次表（`Array[Count]`，多者靠前） |
+| `category_counts(entries)` | 分类频次表（无分类不计） |
+| `variable_names(entries)` | 全库 `{{变量}}` 名索引，去重排序 |
+| `entries_with_variables` / `entries_without_variables` | 模板条目 / 可直接用条目二分 |
+
 注意一个 MoonBit 细节：字符串的 `Compare` 是 shortlex（短的在前），
 直接用会把 `P3` 排到 `MV206` 前面；本库排序用 `lexical_compare`
 做真正的字典序，代码里有注释说明。
 
-## 示例输出（`moon run cmd/main`，节选）
+## 示例输出
+
+`moon run cmd/main`（节选）：
 
 ```text
 PromptKit demo
@@ -96,21 +144,66 @@ Missing: 0
 Validation issues: 0
 ```
 
+## 架构设计
+
+```text
+纯文本库 ──parse_library──▶ Array[Entry] ──┬─ search / search_all / filter_*
+                                           ├─ extract_variables / fill_template
+                                           ├─ dedupe / validate / stats
+                                           ├─ tag_counts / category_counts / variable_names
+                                           └─ export_markdown（回读）/ export_json
+```
+
+- **纯函数、零依赖**：全部逻辑是纯 MoonBit + 核心库，`moon.mod`
+  不声明任何第三方依赖；输入是字符串、输出是值，不改入参。
+- **容错优先**：中英文元数据键、多种标签分隔符、CRLF、前言忽略、
+  无编号自动编号——真实个人库什么样就吃什么样，不要求先清洗。
+- **不静默出错**：填充缺变量保留占位符并报告；校验把问题列成清单，
+  而不是抛错中断整库处理。
+- **可回读导出**：Markdown 导出即保存格式，解析回来与原条目相等，
+  测试里有 round-trip 断言。
+
 ## 项目结构
 
 ```text
 moon.mod                 模块声明（sans/promptkit）
-promptkit.mbt            库源码（全部逻辑，纯 MoonBit，零依赖）
-promptkit_test.mbt       黑盒测试（11 个）
+promptkit.mbt            核心库：解析/搜索/填充/校验/导出
+analytics.mbt            分析模块：多词搜索/频次表/变量索引
+promptkit_test.mbt       核心黑盒测试（11 个）
+analytics_test.mbt       分析模块黑盒测试（4 个）
 cmd/main/main.mbt        可运行示例
 examples/sample.txt      样例提示词库
+CHANGELOG.md             更新记录
+CONTRIBUTING.md          参与贡献说明
 LICENSE                  MIT
 ```
 
+## 已知边界
+
+- 库函数接收文本字符串，不直接读文件（MoonBit 标准库文件 IO
+  在生态包中）；把文件内容读入后传给 `parse_library` 即可。
+- `stats.total_body_chars` 按 UTF-16 code unit 计长。
+- 搜索是子串匹配，不是分词/语义搜索；`search_all` 是多词 AND。
+- 不调用模型 API、不生成图片/视频；生成环节交给使用者的工具链。
+
+## 路线图
+
+- [ ] 命令行工具：读文件 → 搜索/填充 → 输出（生态文件 IO 包）
+- [ ] 变量默认值语法 `{{变量=默认值}}`
+- [ ] 按标签组合的随机抽取（抽一套提示词组合）
+- [ ] 发布到 mooncakes.io 供其他 MoonBit 项目依赖
+
+## 参与贡献
+
+见 [CONTRIBUTING.md](CONTRIBUTING.md)。更新记录见
+[CHANGELOG.md](CHANGELOG.md)。
+
 ## 说明
 
-- 本项目为 MoonBit 线上开源黑客松参赛作品方向制作：MoonBit 为主要
-  实现语言，含 README、可运行示例与测试，AI 辅助编程并由作者核对。
-- 已知边界：库函数接收文本字符串，不直接读文件（MoonBit 标准库
-  文件 IO 在生态包中）；把文件内容读入后传给 `parse_library` 即可。
-  `stats.total_body_chars` 按 UTF-16 code unit 计长。
+- 本项目为 MoonBit 线上开源黑客松参赛作品：MoonBit 为主要实现
+  语言，含 README、可运行示例与测试；代码与文档由 AI 辅助编程，
+  并由作者核对后提交。
+
+## 许可证
+
+MIT，见 [LICENSE](LICENSE)。
