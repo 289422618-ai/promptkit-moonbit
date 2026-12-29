@@ -4,7 +4,7 @@
 >
 > MoonBit 线上开源黑客松 2026–2027 · 十二月赛参赛项目（报名初审已通过）
 >
-> 作者：San's · 许可证：MIT · 版本：0.5.1
+> 作者：San's · 许可证：MIT · 版本：0.6.0
 
 一个零依赖的 MoonBit 库 + 可运行示例，用来管理纯文本提示词库：
 解析、搜索、按标签/分类筛选、提取并填充 `{{变量}}`、去重、校验、
@@ -28,8 +28,9 @@ moon version
 
 ```bash
 moon run cmd/main   # 可运行示例：解析→搜索→填充→导出 JSON
-moon test           # 19 个黑盒测试
+moon test           # 23 个黑盒测试
 moon run cmd/library # 用库本身校验内置 72 条原创示例库
+moon run cmd/styles  # 校验 10 种风格预设与 30 条原创风格示例
 moon check          # 类型检查
 ```
 
@@ -174,6 +175,27 @@ search_all "清晨 镜头": 2
 distinct variables: 16
 markdown round-trip entries: 72
 ```
+
+## 风格预设（0.6.0）
+
+内置 10 种视觉风格预设（磨砂色散插画、半写实幻想CG、翠湖珊瑚厚涂、
+重工朋克、冷白水粉电影、逆光剧场动画、斜光块面插画、赛璐璐三渲二、
+毛绒定格微缩、淡彩手绘绘本），每种带配色色值与占比、材质关键词、
+生成参数（`--p`/`--sref` 风格码）与适用题材，描述文字为本项目自写。
+
+```moonbit
+let styles = @promptkit.builtin_styles()          // 10 种
+let felt = @promptkit.find_style("felt-stop-motion")
+let picks = @promptkit.recommend_styles("一只橘猫在窗边") // 按题材推荐
+let prompt = @promptkit.style_prompt(styles[5], "教室窗边的少女")
+```
+
+每种风格另有 3 条本仓库原创示例提示词（共 30 条，编号 `ST01-01`…
+`ST10-03`），见 `examples/styles-library.txt`，可用
+`moon run cmd/styles` 以库本身解析校验（validate 0 问题）。
+Web UI 里可按风格筛选（分类/标签下面一行风格 chips，与搜索叠加），
+风格卡片点选即筛选，参数一键复制；205 条按题材/画风映射到最接近的
+风格，30 条原创示例标明「原创风格示例」。
 
 ## Web 演示 UI
 

@@ -6,6 +6,8 @@ import {
 }
 
 // Values
+pub fn builtin_styles() -> Array[Style]
+
 pub fn category_counts(Array[Entry]) -> Array[Count]
 
 pub fn dedupe(Array[Entry]) -> Array[Entry]
@@ -34,9 +36,13 @@ pub fn filter_without_cover(Array[Entry]) -> Array[Entry]
 
 pub fn find_by_id(Array[Entry], String) -> Entry?
 
+pub fn find_style(String) -> Style?
+
 pub fn json_escape(String) -> String
 
 pub fn parse_library(String) -> Array[Entry]
+
+pub fn recommend_styles(String) -> Array[Style]
 
 pub fn search(Array[Entry], String) -> Array[Entry]
 
@@ -47,6 +53,8 @@ pub fn sort_by_id(Array[Entry]) -> Array[Entry]
 pub fn sort_by_title(Array[Entry]) -> Array[Entry]
 
 pub fn stats(Array[Entry]) -> Stats
+
+pub fn style_prompt(Style, String) -> String
 
 pub fn tag_counts(Array[Entry]) -> Array[Count]
 
@@ -87,6 +95,17 @@ pub(all) struct Stats {
   total_body_chars : Int32
   with_variables : Int32
   with_cover : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Style {
+  id : String
+  name : String
+  palette : Array[String]
+  palette_share : Array[Int32]
+  keywords : Array[String]
+  params : String
+  suitable : Array[String]
 }
 
 // Type aliases
