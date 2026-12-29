@@ -2965,7 +2965,7 @@ const dur=(e.tags||[]).find(t=>/^\d+s$/.test(t));
 const badges=`<span class="scene">${esc(e.category||"未分类")}</span>${dur?`<span class="dur">${esc(dur)}</span>`:""}<span class="play"><svg viewBox="0 0 16 16"><path d="M4 2l9 6-9 6z"/></svg></span>`;
 // 有封面数据时只渲染 img（同小屋版），不叠占位层，避免占位盖图；
 // src 为本页内嵌 data URI 或导入条目的 cover 路径，均不经 esc 改写。
-const imgSrc=src||(e.cover?esc(e.cover):"");
+const imgSrc=src; // 无内嵌封面数据时显示占位，不退回相对路径（手机预览会破图）
 return (imgSrc?`<img src="${imgSrc}" alt="${esc(e.title)} 封面" loading="${idx<12?"eager":"lazy"}">`:ph)+badges}
 let prevCount=null,rollRaf=0;
 function rollNum(el,to){if(prevCount===null||matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent=to;prevCount=to;return}
@@ -2977,7 +2977,7 @@ function render(){const q=$("q").value.trim();
 const oldPos=new Map();for(const c of $("grid").children){if(c.id)oldPos.set(c.id,c.getBoundingClientRect())}const list=DATA.filter(e=>matches(e,q));
 const wc=DATA.filter(e=>e.cover).length;
 const ncats=new Set(DATA.map(e=>e.category).filter(Boolean)).size;
-$("stats").innerHTML=[[DATA.length,"条提示词"],[ncats,"个分类"],[wc,"条有封面"],[DATA.length-wc,"条封面待定"],[favs.size,"条收藏"]].map(([n,t])=>`<span class="stat"><b>${n}</b>${t}</span>`).join("");
+$("stats").innerHTML=[[DATA.length,"条提示词"],[ncats,"个分类"],[wc,"条有封面"],[DATA.filter(e=>e.pending).length,"条封面待定"],[favs.size,"条收藏"]].map(([n,t])=>`<span class="stat"><b>${n}</b>${t}</span>`).join("");
 $("count").innerHTML=`找到 <b id="countNum">${list.length}</b> 条`;rollNum($("countNum"),list.length);
 $("clear").style.display=q?"block":"none";
 const page=list.slice(0,shown);
