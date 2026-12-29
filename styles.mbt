@@ -172,3 +172,40 @@ pub fn style_prompt(style : Style, subject : String) -> String {
   }
   text + " " + style.params
 }
+
+///|
+/// Expand a one-line idea into a complete video prompt with subject,
+/// scene, action, style, camera and negative sections. Local template,
+/// no model call. `style` may be `None` for a plain cinematic default.
+pub fn expand_idea(
+  idea : String,
+  style : Style?,
+  duration : String,
+  aspect : String,
+  camera : String,
+) -> String {
+  let (style_name, style_kw, style_params) = match style {
+    Some(st) => {
+      let mut kw = ""
+      for i, word in st.keywords {
+        kw = kw + (if i == 0 { "" } else { "，" }) + word
+      }
+      (st.name, kw, st.params)
+    }
+    None => ("电影感剧情", "电影感光影，浅景深，真实皮肤质感", "")
+  }
+  let mut text = "【一句话】" + idea + "\n\n"
+  text = text + "**人物：** 以「" + idea +
+    "」为主体，人物长相、发型、服装全程保持一致，表情自然，动作连贯不跳切。\n\n"
+  text = text + "**场景：** 围绕主体展开的真实环境，光线方向统一，背景细节服务于氛围，不抢主体。\n\n"
+  text = text + "**动作：** " + duration +
+    "内完成一个完整动作弧线：开场建立画面，中段主体动作与眼神落点，结尾停在情绪最满的一帧。\n\n"
+  text = text + "**风格：** " + style_name + "，" + style_kw + "。\n\n"
+  text = text + "**镜头：** " + aspect + " 画幅，" + camera +
+    "，单镜头连续画面，不拼接、不变色。\n\n"
+  text = text + "**负面提示词：** 不要字幕，不要水印，不要多余人物，不要脸部变形，不要多手指，不要画面闪烁。"
+  if style_params != "" {
+    text = text + "\n\n**风格码：** " + style_params
+  }
+  text
+}

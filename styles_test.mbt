@@ -48,3 +48,23 @@ test "styles: style_prompt joins subject, keywords and params" {
     None => assert_true(false)
   }
 }
+
+///|
+test "styles: expand_idea builds full prompt sections" {
+  let text = @promptkit.expand_idea(
+    "雨夜便利店门口，女孩回头看镜头",
+    @promptkit.find_style("frosted-prism"),
+    "10秒",
+    "9:16",
+    "缓慢推进",
+  )
+  assert_true(text.contains("**人物：**"))
+  assert_true(text.contains("**场景：**"))
+  assert_true(text.contains("**动作：** 10秒"))
+  assert_true(text.contains("**镜头：** 9:16 画幅，缓慢推进"))
+  assert_true(text.contains("**负面提示词：**"))
+  assert_true(text.contains("--p oeqq35m"))
+  let plain = @promptkit.expand_idea("海边日出", None, "5秒", "16:9", "固定机位")
+  assert_true(plain.contains("电影感剧情"))
+  assert_true(!plain.contains("**风格码：**"))
+}
