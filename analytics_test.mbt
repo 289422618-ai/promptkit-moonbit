@@ -2,19 +2,19 @@
 // Author: San's
 
 ///|
-const ANALYTICS_SAMPLE : String = "## MV206 | Nine-second close-up\n" +
+const ANALYTICS_SAMPLE : String = "## EX01 | Nine-second close-up\n" +
   "tags: portrait, night, 9s\n" +
   "category: video\n" +
   "---\n" +
   "{{角色}} faces the camera, {{镜头}} stays fixed.\n" +
   "===\n" +
-  "## MV207 | City night drive\n" +
+  "## EX02 | City night drive\n" +
   "tags: 汽车, night\n" +
   "category: video\n" +
   "---\n" +
   "A car crosses the {{城市}} at night.\n" +
   "===\n" +
-  "## MV208 | Product hero shot\n" +
+  "## EX03 | Product hero shot\n" +
   "tags: product, studio\n" +
   "category: image\n" +
   "---\n" +
@@ -60,5 +60,5 @@ test "entries with and without variables partition the library" {
   assert_eq(@promptkit.entries_with_variables(entries).length(), 2)
   let plain = @promptkit.entries_without_variables(entries)
   assert_eq(plain.length(), 1)
-  assert_eq(plain[0].id, "MV208")
+  assert_eq(plain[0].id, "EX03")
 }

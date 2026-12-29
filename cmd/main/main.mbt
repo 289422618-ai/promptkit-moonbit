@@ -3,23 +3,23 @@
 // Author: San's
 
 ///|
-const LIBRARY_TEXT : String = "## MV206 | Nine-second close-up\n" +
+const LIBRARY_TEXT : String = "## EX01 | Nine-second close-up\n" +
   "tags: portrait, close-up, 9s\n" +
   "category: video\n" +
-  "cover: covers/MV206.webp\n" +
+  "cover: covers/EX01.webp\n" +
   "---\n" +
   "{{角色}} faces the camera for 9 seconds, {{镜头}} stays fixed, " +
   "skin and hair detail stays sharp.\n" +
   "===\n" +
-  "## MV207 | City night drive\n" +
+  "## EX02 | City night drive\n" +
   "标签：汽车，夜景、运镜\n" +
   "分类：video\n" +
-  "封面：covers/MV207.webp\n" +
+  "封面：covers/EX02.webp\n" +
   "---\n" +
   "A {{车型}} crosses {{城市}} at night, neon reflections on wet asphalt, " +
   "rear three-quarter tracking shot.\n" +
   "===\n" +
-  "## MV208 | Product hero shot\n" +
+  "## EX03 | Product hero shot\n" +
   "tags: product, studio\n" +
   "category: image\n" +
   "---\n" +
@@ -46,19 +46,19 @@ fn main {
     println("  [\{entry.id}] \{entry.title}")
   }
   println("")
-  match @lib.find_by_id(entries, "MV207") {
+  match @lib.find_by_id(entries, "EX02") {
     Some(entry) => {
       println(
-        "Variables in MV207: \{@lib.extract_variables(entry.body).join(", ")}",
+        "Variables in EX02: \{@lib.extract_variables(entry.body).join(", ")}",
       )
       let filled = @lib.fill_template(entry.body, {
-        "车型": "Mercedes-AMG GT 50",
+        "车型": "示例跑车",
         "城市": "雨后的城市街道",
       })
       println("Filled: " + filled.text)
       println("Missing: \{filled.missing.length()}")
     }
-    None => println("MV207 not found")
+    None => println("EX02 not found")
   }
   println("")
   println("Without cover yet:")

@@ -134,10 +134,10 @@ fn make_entry(
 /// `## ` header also starts a new entry, so the separator is optional):
 ///
 /// ```text
-/// ## MV206 | Nine-second close-up
+/// ## EX01 | Nine-second close-up
 /// tags: portrait, close-up, 9s
 /// category: video
-/// cover: covers/MV206.webp
+/// cover: covers/EX01.webp
 /// ---
 /// Prompt body, may span lines and contain {{variables}}.
 /// ===
@@ -515,7 +515,7 @@ pub fn stats(entries : Array[Entry]) -> Stats {
 pub fn sort_by_id(entries : Array[Entry]) -> Array[Entry] {
   let copy = entries.copy()
   // lexical_compare, not compare: MoonBit's Compare for String is
-  // shortlex (shorter first), which would put "P3" before "MV206".
+  // shortlex (shorter first), which would put "P3" before "EX01".
   copy.sort_by(fn(a, b) { a.id.lexical_compare(b.id) })
   copy
 }

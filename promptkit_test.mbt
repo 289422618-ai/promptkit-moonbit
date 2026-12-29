@@ -3,13 +3,13 @@
 
 ///|
 const SAMPLE : String = "preamble that must be ignored\n" +
-  "## MV206 | Nine-second close-up\n" +
+  "## EX01 | Nine-second close-up\n" +
   "tags: portrait, close-up, 9s\n" +
   "category: video\n" +
   "---\n" +
   "{{角色}} faces the camera for 9 seconds, {{镜头}} stays fixed.\n" +
   "===\n" +
-  "## MV207 | City night drive\n" +
+  "## EX02 | City night drive\n" +
   "标签：汽车，夜景、运镜\n" +
   "分类：video\n" +
   "---\n" +
@@ -22,7 +22,7 @@ const SAMPLE : String = "preamble that must be ignored\n" +
 test "parse: headers, metadata, chinese keys, auto id, preamble" {
   let entries = @promptkit.parse_library(SAMPLE)
   assert_eq(entries.length(), 3)
-  assert_eq(entries[0].id, "MV206")
+  assert_eq(entries[0].id, "EX01")
   assert_eq(entries[0].title, "Nine-second close-up")
   assert_eq(entries[0].category, "video")
   assert_eq(entries[0].tags, ["portrait", "close-up", "9s"])
@@ -61,9 +61,9 @@ test "filter by tag and category, find by id" {
   assert_eq(@promptkit.filter_by_tag(entries, "9S").length(), 1)
   assert_eq(@promptkit.filter_by_tag(entries, "9").length(), 0)
   assert_eq(@promptkit.filter_by_category(entries, "Video").length(), 2)
-  match @promptkit.find_by_id(entries, "MV207") {
+  match @promptkit.find_by_id(entries, "EX02") {
     Some(entry) => assert_eq(entry.title, "City night drive")
-    None => fail("MV207 should exist")
+    None => fail("EX02 should exist")
   }
   assert_true(@promptkit.find_by_id(entries, "NOPE") is None)
 }
@@ -125,7 +125,7 @@ test "sorting does not mutate the input" {
   assert_eq(by_title[0].title, "City night drive")
   assert_eq(entries[0].title, "Nine-second close-up")
   let by_id = @promptkit.sort_by_id(entries)
-  assert_eq(by_id[0].id, "MV206")
+  assert_eq(by_id[0].id, "EX01")
   assert_eq(by_id[2].id, "P3")
 }
 
@@ -142,7 +142,7 @@ test "json export escapes quotes, backslashes and newlines" {
   assert_eq(@promptkit.json_escape("a\"b\\c\nd"), "a\\\"b\\\\c\\nd")
   let entries = @promptkit.parse_library(SAMPLE)
   let json = @promptkit.export_json(entries)
-  assert_true(json.contains("\"id\": \"MV206\""))
+  assert_true(json.contains("\"id\": \"EX01\""))
   assert_true(json.contains("\"tags\": [\"汽车\", \"夜景\", \"运镜\"]"))
   assert_true(json.has_prefix("[\n"))
   assert_true(json.has_suffix("]\n"))

@@ -72,17 +72,17 @@ Web 演示 UI：浏览器直接打开 `examples/web/index.html`（见[下文](#w
 开始新条目，分隔行可省）：
 
 ```text
-## MV206 | 九秒特写
+## EX01 | 九秒特写
 tags: 人像, 特写, 9s
 category: 视频
-cover: covers/MV206.webp
+cover: covers/EX01.webp
 ---
 {{角色}} 正对镜头 9 秒，{{镜头}} 固定不动。
 ===
-## MV207 | 城市夜驾
+## EX02 | 城市夜驾
 标签：汽车，夜景、运镜
 分类：视频
-封面：covers/MV207.webp
+封面：covers/EX02.webp
 ---
 一辆 {{车型}} 穿过 {{城市}}，湿润路面倒映霓虹。
 ===
@@ -134,7 +134,7 @@ cover: covers/MV206.webp
 | `entries_with_variables` / `entries_without_variables` | 模板条目 / 可直接用条目二分 |
 
 注意一个 MoonBit 细节：字符串的 `Compare` 是 shortlex（短的在前），
-直接用会把 `P3` 排到 `MV206` 前面；本库排序用 `lexical_compare`
+直接用会把 `P3` 排到 `EX01` 前面；本库排序用 `lexical_compare`
 做真正的字典序，代码里有注释说明。
 
 ## 示例输出
@@ -146,13 +146,13 @@ PromptKit demo
 entries=3 categories=2 tags=8 with_variables=3 with_cover=2 body_chars=270
 
 Search "night":
-  [MV207] City night drive (tags: 汽车, 夜景, 运镜)
+  [EX02] City night drive (tags: 汽车, 夜景, 运镜)
 
-Variables in MV207: 车型, 城市
-Filled: A Mercedes-AMG GT 50 crosses 雨后的城市街道 at night, ...
+Variables in EX02: 车型, 城市
+Filled: A 示例跑车 crosses 雨后的城市街道 at night, ...
 Missing: 0
 Without cover yet:
-  [MV208] Product hero shot
+  [EX03] Product hero shot
 Validation issues: 0
 ```
 
@@ -166,12 +166,11 @@ Validation issues: 0
 数据与库对齐：页面里的 `SAMPLE_DATA` 就是 `export_json` 的输出结构
 （`id/title/category/cover/tags/body`）。用自己的库时，先用
 `export_json(parse_library(文本))` 导出 JSON，替换 `SAMPLE_DATA` 即可；
-`cover` 写相对 `index.html` 的图片路径（如 `covers/MV206.webp`）
+`cover` 写相对 `index.html` 的图片路径（如 `covers/EX01.webp`）
 或图片 URL。直接用浏览器打开该文件就能看，不需要起服务。
 
-演示数据来源：`SAMPLE_DATA` 是为演示手写的 4 条示例条目（同
-`examples/sample.txt`），封面路径只是占位引用——仓库不包含任何
-第三方提示词或封面图片，避免版权与体积问题；换成自己的库时
+演示数据是为演示手写的 4 条通用示例条目（同
+`examples/sample.txt`），封面路径只是占位引用；换成自己的库时
 图片放自己目录即可。
 
 ## 架构设计
@@ -234,6 +233,14 @@ LICENSE                  MIT
 
 见 [CONTRIBUTING.md](CONTRIBUTING.md)。更新记录见
 [CHANGELOG.md](CHANGELOG.md)。
+
+## 开源合规
+
+本仓库的代码、文档、Web 演示与示例数据均为原创自写，以 MIT
+许可证开源（见 [LICENSE](LICENSE)）。仓库不包含任何第三方
+提示词、图片或其他数据文件；示例条目是为演示编写的通用例子，
+封面路径只是占位引用。只接受原创贡献，不接受复制第三方
+代码或数据。
 
 ## 说明
 
