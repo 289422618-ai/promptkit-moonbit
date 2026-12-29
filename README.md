@@ -4,7 +4,7 @@
 >
 > MoonBit 线上开源黑客松 2026–2027 · 十二月赛参赛项目（报名初审已通过）
 >
-> 作者：San's · 许可证：MIT · 版本：0.4.0
+> 作者：San's · 许可证：MIT · 版本：0.5.0
 
 一个零依赖的 MoonBit 库 + 可运行示例，用来管理纯文本提示词库：
 解析、搜索、按标签/分类筛选、提取并填充 `{{变量}}`、去重、校验、
@@ -177,16 +177,17 @@ markdown round-trip entries: 72
 
 ## Web 演示 UI
 
-[`examples/web/index.html`](examples/web/index.html) 是仓库自带的单文件
-演示界面（动漫风、零依赖、移动端不溢出）：内置上述 72 条原创示例，
-搜索（多词 AND，与 `search_all` 一致）、分类筛选、只看有封面、收藏、
-详情展开、一键复制提示词。卡片封面位用条目的 `cover` 字段，图片缺失
-时显示按分类配色的自制占位封面（标题字+分类），换真封面只改 `cover`
-路径即可，不需要改代码。
+[`examples/web/index.html`](examples/web/index.html) 是仓库自带的演示
+界面（动漫风、零依赖、移动端不溢出）：内置作者本人 205 条视频提示词
+（原仓库 apimodels/muse-video-prompts，同为作者账号）与本项目生成的
+187 张封面缩略图（内嵌于 `examples/web/covers-*.js`，8 条同系列复用代表图，
+10 条封面待定显示占位并标注），搜索（多词 AND，与 `search_all` 一致）、
+分类筛选、只看有封面、收藏、详情展开、一键复制提示词。卡片封面位用
+条目的 `cover` 字段；72 条原创示例库仍在 `examples/library.txt`。
 
 导入自己的库：点「导入我的库」选 `.txt`（PromptKit 文本格式）或
 `.json`（`export_json` 输出），页面在本地解析展示，不上传任何数据；
-点「恢复内置库」回到 72 条原创示例。直接用浏览器打开该文件就能看，
+点「恢复内置库」回到内置 205 条。直接用浏览器打开该文件就能看，
 不需要起服务。
 
 ## 架构设计
@@ -225,7 +226,8 @@ cmd/main/main.mbt        可运行示例
 examples/sample.txt      样例提示词库（格式演示）
 examples/library.txt     72 条原创示例库（12 分类）
 cmd/library/main.mbt    用库校验原创示例库
-examples/web/index.html  Web 演示 UI（单文件，数据同 export_json）
+examples/web/index.html  Web 演示 UI（205 条 + 封面，数据同 export_json）
+examples/web/covers-*.js   187 张封面缩略图（base64 内嵌，离线可看）
 CHANGELOG.md             更新记录
 CONTRIBUTING.md          参与贡献说明
 LICENSE                  MIT
@@ -254,11 +256,11 @@ LICENSE                  MIT
 
 ## 开源合规
 
-本仓库的代码、文档、Web 演示与示例数据均为原创自写，以 MIT
-许可证开源（见 [LICENSE](LICENSE)）。仓库不包含任何第三方
-提示词、图片或其他数据文件；示例条目是为演示编写的通用例子，
-封面路径只是占位引用。只接受原创贡献，不接受复制第三方
-代码或数据。
+本仓库的代码、文档与 Web 演示 UI 均为原创自写，以 MIT 许可证
+开源（见 [LICENSE](LICENSE)）。UI 内置的 205 条提示词为作者本人
+作品（原仓库 apimodels/muse-video-prompts，同为作者账号），封面图
+为本项目生成；72 条示例库为本仓库作者自写。只接受原创贡献，
+不接受复制第三方代码或数据。
 
 ## 说明
 
