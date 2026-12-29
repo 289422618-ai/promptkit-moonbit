@@ -14,6 +14,26 @@
 可批量换角色/车型/场景的库——例如 200+ 条提示词的个人库，
 一条模板换个变量就能生成新提示词，缺变量时明确报出来，不会静默出错。
 
+## 快速开始
+
+安装 MoonBit 工具链（官方方式）：
+
+```bash
+curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+export PATH="$HOME/.moon/bin:$PATH"
+moon version
+```
+
+运行示例、跑测试：
+
+```bash
+moon run cmd/main   # 可运行示例：解析→搜索→填充→导出 JSON
+moon test           # 19 个黑盒测试
+moon check          # 类型检查
+```
+
+Web 演示 UI：浏览器直接打开 `examples/web/index.html`（见[下文](#web-演示-ui)）。
+
 ## 目录
 
 - [为什么不用文档/表格管提示词](#为什么不用文档表格管提示词)
@@ -45,24 +65,6 @@
 边界也很明确：这是一个**文本库处理库**，不是 AI 生成工具——
 不调用任何模型 API、不联网、不读文件（见[已知边界](#已知边界)），
 边界小、能跑、能测，不堆功能。
-
-## 快速开始
-
-安装 MoonBit 工具链（官方方式）：
-
-```bash
-curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
-export PATH="$HOME/.moon/bin:$PATH"
-moon version
-```
-
-运行示例、跑测试：
-
-```bash
-moon run cmd/main   # 可运行示例：解析→搜索→填充→导出 JSON
-moon test           # 19 个黑盒测试
-moon check          # 类型检查
-```
 
 ## 输入格式
 
@@ -167,6 +169,11 @@ Validation issues: 0
 `cover` 写相对 `index.html` 的图片路径（如 `covers/MV206.webp`）
 或图片 URL。直接用浏览器打开该文件就能看，不需要起服务。
 
+演示数据来源：`SAMPLE_DATA` 是为演示手写的 4 条示例条目（同
+`examples/sample.txt`），封面路径只是占位引用——仓库不包含任何
+第三方提示词或封面图片，避免版权与体积问题；换成自己的库时
+图片放自己目录即可。
+
 ## 架构设计
 
 ```text
@@ -179,6 +186,10 @@ Validation issues: 0
 
 - **纯函数、零依赖**：全部逻辑是纯 MoonBit + 核心库，`moon.mod`
   不声明任何第三方依赖；输入是字符串、输出是值，不改入参。
+- **MoonBit 生态**：标准 `moon.mod`/`moon.pkg` 结构，`moon check` /
+  `moon test` / `moon run cmd/main` 均可直接运行；尚未发布到
+  mooncakes.io（见路线图），目前以 clone 仓库使用为主，也可把
+  `promptkit.mbt` 与 `analytics.mbt` 放入自己的 MoonBit 模块同包使用。
 - **容错优先**：中英文元数据键、多种标签分隔符、CRLF、前言忽略、
   无编号自动编号——真实个人库什么样就吃什么样，不要求先清洗。
 - **不静默出错**：填充缺变量保留占位符并报告；校验把问题列成清单，
