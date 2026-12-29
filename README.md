@@ -4,7 +4,7 @@
 >
 > MoonBit 线上开源黑客松 2026–2027 · 十二月赛参赛项目（报名初审已通过）
 >
-> 作者：San's · 许可证：MIT · 版本：0.3.0
+> 作者：San's · 许可证：MIT · 版本：0.4.0
 
 一个零依赖的 MoonBit 库 + 可运行示例，用来管理纯文本提示词库：
 解析、搜索、按标签/分类筛选、提取并填充 `{{变量}}`、去重、校验、
@@ -29,6 +29,7 @@ moon version
 ```bash
 moon run cmd/main   # 可运行示例：解析→搜索→填充→导出 JSON
 moon test           # 19 个黑盒测试
+moon run cmd/library # 用库本身校验内置 72 条原创示例库
 moon check          # 类型检查
 ```
 
@@ -156,22 +157,37 @@ Without cover yet:
 Validation issues: 0
 ```
 
+内置原创示例库 [`examples/library.txt`](examples/library.txt)（72 条、
+12 分类、37 条带 `{{变量}}`、60 条带封面引用，条目场景与文字均为
+本仓库作者自写），用库本身校验：
+
+```bash
+$ moon run cmd/library
+PromptKit original library check
+entries=72 categories=12 tags=146 with_variables=37 with_cover=60 body_chars=4088
+validation issues: 0
+duplicate ids: 0
+without cover: 12
+category 古风场景: 6
+tag 清晨: 4
+search_all "清晨 镜头": 2
+distinct variables: 16
+markdown round-trip entries: 72
+```
+
 ## Web 演示 UI
 
 [`examples/web/index.html`](examples/web/index.html) 是仓库自带的单文件
-演示界面（动漫风、零依赖、移动端不溢出）：搜索（多词 AND，与
-`search_all` 一致）、分类筛选、只看有封面、收藏、一键复制提示词，
-卡片封面位直接用条目的 `cover` 字段，图片缺失时显示占位封面。
+演示界面（动漫风、零依赖、移动端不溢出）：内置上述 72 条原创示例，
+搜索（多词 AND，与 `search_all` 一致）、分类筛选、只看有封面、收藏、
+详情展开、一键复制提示词。卡片封面位用条目的 `cover` 字段，图片缺失
+时显示按分类配色的自制占位封面（标题字+分类），换真封面只改 `cover`
+路径即可，不需要改代码。
 
-数据与库对齐：页面里的 `SAMPLE_DATA` 就是 `export_json` 的输出结构
-（`id/title/category/cover/tags/body`）。用自己的库时，先用
-`export_json(parse_library(文本))` 导出 JSON，替换 `SAMPLE_DATA` 即可；
-`cover` 写相对 `index.html` 的图片路径（如 `covers/EX01.webp`）
-或图片 URL。直接用浏览器打开该文件就能看，不需要起服务。
-
-演示数据是为演示手写的 4 条通用示例条目（同
-`examples/sample.txt`），封面路径只是占位引用；换成自己的库时
-图片放自己目录即可。
+导入自己的库：点「导入我的库」选 `.txt`（PromptKit 文本格式）或
+`.json`（`export_json` 输出），页面在本地解析展示，不上传任何数据；
+点「恢复内置库」回到 72 条原创示例。直接用浏览器打开该文件就能看，
+不需要起服务。
 
 ## 架构设计
 
@@ -206,7 +222,9 @@ promptkit_test.mbt       核心黑盒测试（11 个）
 analytics_test.mbt       分析模块黑盒测试（4 个）
 cover_test.mbt           封面支持黑盒测试（4 个）
 cmd/main/main.mbt        可运行示例
-examples/sample.txt      样例提示词库
+examples/sample.txt      样例提示词库（格式演示）
+examples/library.txt     72 条原创示例库（12 分类）
+cmd/library/main.mbt    用库校验原创示例库
 examples/web/index.html  Web 演示 UI（单文件，数据同 export_json）
 CHANGELOG.md             更新记录
 CONTRIBUTING.md          参与贡献说明
