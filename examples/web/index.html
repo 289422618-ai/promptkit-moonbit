@@ -10,62 +10,118 @@
   可导入自己的 .txt（PromptKit 文本格式）或 .json（export_json 输出）本地展示，不上传。
   cover 为封面路径；187 张本项目生成的封面缩略图内嵌在 covers-*.js，10 条封面待定显示占位并标注。
 -->
-<style>
-*{box-sizing:border-box}
-:root{--bg:#fff7fb;--card:#fff;--ink:#33263d;--muted:#8a7a96;--accent:#ff6fae;--accent2:#8b7cf6;--pink2:#ff9ec7;--sky:#5ec8e6;--mint:#3ecf9a;--sun:#ffb84d;--line:#f3dce9;--radius:22px;--shadow:0 8px 24px rgba(255,111,174,.13)}
-body{margin:0;color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(circle at 12% 0,#ffe3f0 0,transparent 34%),radial-gradient(circle at 92% 8%,#e2dcff 0,transparent 30%),var(--bg);min-height:100vh}
-header{max-width:1080px;margin:0 auto;padding:28px 16px 8px}
-h1{margin:0;font-size:clamp(24px,5vw,34px)}h1 .spark{color:var(--accent)}
-.sub{color:var(--muted);margin:6px 0 0;font-size:14px}.stats{color:var(--muted);font-size:13px;margin-top:10px}.stats b{color:var(--ink)}
-.toolbar{max-width:1080px;margin:0 auto;padding:14px 16px 4px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.search{flex:1 1 220px;min-width:0;padding:11px 16px;font-size:15px;border:2px solid var(--line);border-radius:999px;background:#fff;outline:none;color:var(--ink)}
-.search:focus{border-color:var(--accent)}
-.chip{border:2px solid var(--line);background:#fff;color:var(--muted);padding:7px 14px;border-radius:999px;font-size:14px;cursor:pointer;white-space:nowrap}
-.chip.on{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff;font-weight:600}
-main{max-width:1080px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
-.card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);box-shadow:0 4px 14px rgba(51,38,61,.05);transition:.18s;overflow:hidden;display:flex;flex-direction:column;min-width:0}
-.cover{aspect-ratio:4/3;position:relative;background:#f6ecfd}
-.cover img{width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0}
-.cover .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px;text-align:center;color:#fff}
-.cover .ph .big{font-size:26px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
-.cover .ph .cat{font-size:12px;opacity:.92;background:rgba(255,255,255,.25);padding:2px 10px;border-radius:999px}
-.body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
-.title{font-weight:700;font-size:15px;overflow-wrap:anywhere}
-.meta{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px}
-.tag{background:#f3efff;color:#6d5bd0;border-radius:999px;padding:2px 9px}
-.prompt{font-size:13px;line-height:1.55;color:#554a73;flex:1;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:pre-wrap}
-.prompt.open{display:block;-webkit-line-clamp:unset}
-.actions{display:flex;gap:8px}
-button.act{flex:1;border:0;cursor:pointer;padding:9px 0;font-size:14px;border-radius:12px;font-weight:600}
-.copy{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
-.more{background:#ffeef5;color:#d64f8c;flex:0 0 64px}
-.fav{background:#f6ecfd;color:var(--muted);flex:0 0 52px}.fav.on{color:var(--sun)}
-.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:48px 0}
-footer{max-width:1080px;margin:0 auto;padding:4px 16px 32px;color:var(--muted);font-size:12px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;padding:10px 20px;border-radius:999px;font-size:14px;transition:transform .25s;pointer-events:none;max-width:90vw}
-.toast.show{transform:translateX(-50%) translateY(0)}
-@media(prefers-color-scheme:dark){:root{--bg:#1d1829;--card:#2a233c;--ink:#f6eefc;--muted:#b8a8cc;--line:#453a5e;--shadow:0 8px 24px rgba(0,0,0,.35)}body{background:radial-gradient(circle at 12% 0,#3d2440 0,transparent 34%),radial-gradient(circle at 92% 8%,#2c2a55 0,transparent 30%),var(--bg)}.search,.chip{background:var(--card);color:var(--ink)}.tag{background:#3a3157;color:#c4b5fd}.prompt{color:var(--muted)}}
+<style>:root{color-scheme:light}
+
+:root{--bg:#fff7fb;--card:#fff;--ink:#33263d;--mut:#8a7a96;--line:#f3dce9;--pink:#ff6fae;--pink2:#ff9ec7;--lav:#8b7cf6;--sky:#5ec8e6;--mint:#3ecf9a;--sun:#ffb84d;--shadow:0 8px 24px rgba(255,111,174,.13)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);font:16px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(circle at 12% 0,#ffe3f0 0,transparent 34%),radial-gradient(circle at 92% 8%,#e2dcff 0,transparent 30%),var(--bg)}
+.wrap{max-width:1080px;margin:0 auto;padding:34px 18px 70px}
+.hero{display:flex;align-items:center;gap:18px;margin-bottom:20px}
+.logo{width:72px;height:72px;flex:none;border-radius:24px;background:linear-gradient(135deg,var(--pink),var(--lav));display:grid;place-items:center;box-shadow:var(--shadow);transform:rotate(-4deg)}
+.logo svg{width:44px;height:44px}
+h1{font-size:clamp(30px,5vw,44px);margin:0;line-height:1.15;letter-spacing:-.5px}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--pink),var(--lav));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);margin:6px 0 0;font-size:14px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.stat{background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:5px 14px;font-size:13px;color:var(--mut)}
+.stat b{color:var(--pink);font-size:16px;margin-right:4px}
+.bar{position:sticky;top:10px;z-index:20;background:var(--card);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);border:1.5px solid var(--line);border-radius:22px;padding:12px;box-shadow:var(--shadow)}
+.search{display:flex;gap:8px}
+.searchbox{flex:1;display:flex;align-items:center;gap:8px;background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:0 8px 0 14px;transition:.2s}
+.searchbox:focus-within{border-color:var(--pink2)}
+.searchbox svg{flex:none;opacity:.55}
+input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--ink);font-size:16px;padding:13px 0}
+.clear{border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer;padding:4px 8px;display:none}
+.btn{border:0;cursor:pointer;border-radius:16px;padding:0 18px;font-size:15px;font-weight:700;transition:.15s;white-space:nowrap}
+.btn:active{transform:scale(.96)}
+.btn-pink{background:linear-gradient(135deg,var(--pink),var(--lav));color:#fff;box-shadow:0 6px 16px rgba(255,111,174,.35)}
+.btn-ghost{background:var(--bg);color:var(--ink);border:1.5px solid var(--line)}
+.btn-ghost.on{background:#fff0f6;border-color:var(--pink2);color:var(--pink)}
+.filters{margin-top:10px;display:grid;gap:6px}
+.frow{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 6px;scrollbar-width:none}
+.frow::-webkit-scrollbar{display:none}
+.flabel{flex:none;align-self:center;font-size:12px;font-weight:700;color:var(--mut);width:34px}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 13px;cursor:pointer;font-size:13.5px;transition:.15s}
+.chip b{color:var(--pink);font-size:12px;margin-left:3px}
+.chip:hover{border-color:var(--pink2);transform:translateY(-1px)}
+.chip.on{background:linear-gradient(135deg,var(--pink),var(--lav));color:#fff;border-color:transparent}
+.chip.on b{color:#ffe3f0}
+.meta-row{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 4px}
+#count{color:var(--mut);font-size:14px;margin:0}#count b{color:var(--pink);font-size:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+@media(max-width:720px){.search{flex-wrap:wrap}.searchbox{flex:1 1 100%}.search .btn{flex:1;padding:12px 13px}.grid{grid-template-columns:1fr}.hero{gap:13px}.logo{width:58px;height:58px;border-radius:19px}h1{font-size:29px}.btn{padding:0 13px}}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 4px 14px rgba(51,38,61,.05);transition:.18s;display:flex;flex-direction:column}
 .card:hover{transform:translateY(-3px);border-color:var(--pink2);box-shadow:var(--shadow)}
+.card-top{display:flex;gap:8px;align-items:flex-start}
+.id{flex:none;font-size:11.5px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--sky),var(--lav));border-radius:8px;padding:2px 8px;margin-top:3px;letter-spacing:.4px}
+.card h3{margin:0;font-size:16.5px;line-height:1.45;flex:1}
+.fav{flex:none;border:0;background:none;cursor:pointer;font-size:20px;line-height:1;color:#e5d3e0;padding:2px;transition:.15s}
+.fav.on{color:var(--sun);transform:scale(1.15)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tag{font-size:11.5px;border-radius:999px;padding:2px 9px;background:#f3efff;color:#6d5bd0}
+.tag.cat{background:#ffeef5;color:#d64f8c;font-weight:700}
+pre{white-space:pre-wrap;word-break:break-word;font:13.5px/1.7 ui-monospace,Menlo,monospace;margin:0;color:var(--mut);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;flex:1}
+.card.open pre{-webkit-line-clamp:unset;color:var(--ink)}
+.row{display:flex;gap:8px;margin-top:14px}
+.row button{flex:1;border:1.5px solid var(--line);background:none;color:var(--ink);border-radius:13px;padding:9px;cursor:pointer;font-size:14px;font-weight:600;transition:.15s}
+.row button:hover{border-color:var(--pink2);color:var(--pink)}
+.row .copy{background:linear-gradient(135deg,var(--pink),var(--lav));color:#fff;border:0}
+.row .copy:hover{color:#fff;opacity:.92}
+.more{display:block;margin:26px auto 0;padding:13px 34px}
+.empty{text-align:center;color:var(--mut);padding:60px 0;font-size:15px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,80px);background:var(--ink);color:var(--bg);padding:11px 22px;border-radius:999px;font-size:14px;font-weight:700;transition:.3s cubic-bezier(.2,1.4,.4,1);z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast.show{transform:translate(-50%,0)}
+
+.card{padding:0;overflow:hidden}
+.card-body{padding:15px 18px 18px;display:flex;flex-direction:column;flex:1}
+.cover{position:relative;aspect-ratio:16/9;cursor:pointer;overflow:hidden;background:#ffeef5;flex:none}
+.cover svg,.cover img{width:100%;height:100%;display:block;transition:transform .35s}.cover img{object-fit:cover}
+.card:hover .cover svg,.card:hover .cover img{transform:scale(1.045)}
+.cover .play{position:absolute;right:12px;bottom:12px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;box-shadow:0 4px 14px rgba(51,38,61,.28);transition:.2s}
+.card:hover .cover .play{transform:scale(1.12);background:linear-gradient(135deg,var(--pink),var(--lav))}
+.cover .play svg{width:15px;height:15px;margin-left:2px}
+.cover .play path{fill:#ff6fae;transition:.2s}.card:hover .cover .play path{fill:#fff}
+.cover .dur{position:absolute;right:12px;top:10px;background:rgba(38,26,52,.62);color:#fff;font-size:11.5px;font-weight:700;border-radius:8px;padding:2px 8px;letter-spacing:.3px;backdrop-filter:blur(4px)}
+.cover .scene{position:absolute;left:12px;top:10px;background:rgba(255,255,255,.88);color:#c94f86;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 10px;box-shadow:0 2px 8px rgba(51,38,61,.15)}
+.meta-btns{display:flex;gap:8px}
+.foot{text-align:center;color:var(--mut);font-size:12.5px;margin-top:44px}
+.cover .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center;color:#fff}
+.cover .ph .big{font-size:clamp(18px,2.4vw,26px);font-weight:800;line-height:1.25;overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(51,38,61,.25)}
+.cover .ph .cat{font-size:12px;font-weight:700;background:rgba(255,255,255,.28);padding:2px 12px;border-radius:999px}
+.cover img{position:relative;z-index:1}.cover .scene,.cover .dur,.cover .play{z-index:2}
+.btn[hidden]{display:none}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
-<body>
-<header>
-<h1>PromptKit <span class="spark">✦</span> 提示词小屋</h1>
-<p class="sub">内置 72 条原创示例 · 按封面挑提示词，一键复制 · 可导入自己的提示词库（本地解析，不上传）</p>
-<p class="stats" id="stats"></p>
+<body><div class="wrap">
+<header class="hero">
+<div class="logo"><svg viewBox="0 0 48 48" fill="none"><path d="M10 6l4 8M38 6l-4 8" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="27" r="15" fill="#fff"/><circle cx="18.5" cy="26" r="2.4" fill="#33263d"/><circle cx="29.5" cy="26" r="2.4" fill="#33263d"/><path d="M20 32q4 3.5 8 0" stroke="#ff6fae" stroke-width="2.6" stroke-linecap="round" fill="none"/><circle cx="14" cy="31" r="2.6" fill="#ffb3d1"/><circle cx="34" cy="31" r="2.6" fill="#ffb3d1"/></svg></div>
+<div><h1>PromptKit <em>提示词小屋</em></h1>
+<p class="sub">内置 205 条提示词 · 195 条已配封面（187 张图，8 条同系列复用），10 条封面待定 · 按封面挑提示词，一键复制 · 可导入自己的提示词库（本地解析，不上传）</p></div>
 </header>
-<div class="toolbar">
-<input class="search" id="q" type="search" placeholder="搜索标题 / 标签 / 正文（多词空格分隔）…">
-<span id="cats"></span>
-<button class="chip" id="onlyCover" type="button">只看有封面</button>
-<button class="chip" id="onlyFav" type="button">★ 收藏</button>
-<button class="chip" id="importBtn" type="button">导入我的库</button>
-<button class="chip" id="resetBtn" type="button" hidden>恢复内置库</button>
-<input type="file" id="file" accept=".txt,.json,text/plain,application/json" hidden>
+<div class="stats" id="stats"></div>
+<div class="bar">
+<div class="search">
+<label class="searchbox"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg>
+<input id="q" type="search" placeholder="搜点什么…如 cat night / 雨 夜 / 参考图 舞蹈">
+<button class="clear" id="clear" title="清空" type="button">×</button></label>
+<button class="btn btn-pink" id="random" type="button">随机一条</button>
+<button class="btn btn-ghost" id="onlyFav" type="button">★ 收藏</button>
 </div>
-<main id="grid"></main>
-<footer>PromptKit（MoonBit）演示 UI · 内置 205 条为作者本人提示词 · 封面为本项目生成 · 10 条封面待定 · 收藏保存在本机浏览器</footer>
-<div class="toast" id="toast"></div>
+<div class="filters">
+<div class="frow" id="cats"><span class="flabel">分类</span></div>
+<div class="frow" id="tags"><span class="flabel">标签</span></div>
+</div>
+</div>
+<div class="meta-row"><p id="count"></p><div class="meta-btns">
+<button class="btn btn-ghost" id="onlyCover" style="padding:7px 14px;font-size:13px" type="button">只看有封面</button>
+<button class="btn btn-ghost" id="importBtn" style="padding:7px 14px;font-size:13px" type="button">导入我的库</button>
+<button class="btn btn-ghost" id="resetBtn" style="padding:7px 14px;font-size:13px" type="button" hidden>恢复内置库</button>
+<input type="file" id="file" accept=".txt,.json,text/plain,application/json" hidden>
+</div></div>
+<div class="grid" id="grid"></div>
+<button class="btn btn-pink more" id="more" type="button">加载更多</button>
+<p class="foot">PromptKit（MoonBit）演示 UI · 内置 205 条为作者本人提示词 · 封面为本项目生成 · 10 条封面待定 · 点封面展开全文 · 搜索多词 AND · 收藏保存在本机浏览器</p>
+</div><div class="toast" id="toast">已复制，去生成吧</div>
 <script src="covers-1.js"></script>
 <script src="covers-2.js"></script>
 <script src="covers-3.js"></script>
@@ -2755,7 +2811,7 @@ const BUILTIN_DATA = [
 let DATA = BUILTIN_DATA.slice();
 const store={get(){try{return JSON.parse(localStorage.getItem("promptkit-favs")||"[]")}catch(e){return[]}},
 set(v){try{localStorage.setItem("promptkit-favs",JSON.stringify(v))}catch(e){}}};
-let favs=new Set(store.get()),category="",onlyCover=false,onlyFav=false;
+let favs=new Set(store.get()),category="",tag="",onlyCover=false,onlyFav=false,shown=30;
 const openIds=new Set();
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2766,35 +2822,49 @@ async function copyText(text){try{await navigator.clipboard.writeText(text);retu
 const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
 document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(e2){}
 ta.remove();return ok}}
-function renderCats(){const cats=[""];for(const e of DATA)if(e.category&&!cats.includes(e.category))cats.push(e.category);
-$("cats").innerHTML=cats.map(c=>`<button class="chip${c===category?" on":""}" data-cat="${esc(c)}" type="button">${esc(c||"全部")}</button>`).join(" ");
-for(const b of $("cats").querySelectorAll("button"))b.onclick=()=>{category=b.dataset.cat;renderCats();render()}}
+function renderCats(){const countBy=f=>{const m=new Map();DATA.forEach(e=>f(e).forEach(k=>{if(k)m.set(k,(m.get(k)||0)+1)}));return[...m].sort((a,b)=>b[1]-a[1])};
+const mk=(el,items,cur,set)=>{el.innerHTML='<span class="flabel">'+(el.id==="cats"?"分类":"标签")+'</span>'+items.map(([k,n])=>`<button class="chip${k===cur?" on":""}" data-k="${esc(k)}" type="button">${esc(k)}<b>${n}</b></button>`).join("");
+for(const b of el.querySelectorAll("button"))b.onclick=()=>{set(b.dataset.k===cur?"":b.dataset.k);shown=30;renderCats();render()}};
+mk($("cats"),countBy(e=>[e.category]),category,v=>category=v);
+mk($("tags"),countBy(e=>e.tags||[]).slice(0,18),tag,v=>tag=v)}
 function matches(e,q){if(category&&e.category!==category)return false;
+if(tag&&!(e.tags||[]).includes(tag))return false;
 if(onlyCover&&!e.cover)return false;if(onlyFav&&!favs.has(e.id))return false;if(!q)return true;
 const hay=[e.id,e.title,e.category,...(e.tags||[]),e.body].join(" ").toLowerCase();
 return q.toLowerCase().split(/\s+/).filter(Boolean).every(t=>hay.includes(t))}
-function coverHtml(e){const[p1,p2]=palette(e.category);
+function coverHtml(e,idx){const[p1,p2]=palette(e.category);
 const ph=`<div class="ph" style="background:linear-gradient(135deg,${p1},${p2})"><div class="big">${esc(e.title||e.id)}</div><div class="cat">${esc(e.category||"未分类")}${e.pending?" · 封面待定":""}</div></div>`;
 const key=e.cover?e.cover.split("/").pop().replace(/\.webp$/,""):"";
-const src=(window.PK_COVERS&&PK_COVERS[key])||e.cover;
-return e.cover?ph+`<img src="${esc(src)}" alt="${esc(e.title)} 封面" loading="lazy" onerror="this.remove()">`:ph}
+const src=(window.PK_COVERS&&window.PK_COVERS[key])||"";
+const dur=(e.tags||[]).find(t=>/^\d+s$/.test(t));
+const badges=`<span class="scene">${esc(e.category||"未分类")}</span>${dur?`<span class="dur">${esc(dur)}</span>`:""}<span class="play"><svg viewBox="0 0 16 16"><path d="M4 2l9 6-9 6z"/></svg></span>`;
+// 有封面数据时只渲染 img（同小屋版），不叠占位层，避免占位盖图；
+// src 为本页内嵌 data URI 或导入条目的 cover 路径，均不经 esc 改写。
+const imgSrc=src||(e.cover?esc(e.cover):"");
+return (imgSrc?`<img src="${imgSrc}" alt="${esc(e.title)} 封面" loading="${idx<12?"eager":"lazy"}">`:ph)+badges}
 function render(){const q=$("q").value.trim();const list=DATA.filter(e=>matches(e,q));
 const wc=DATA.filter(e=>e.cover).length;
-$("stats").innerHTML=`共 <b>${DATA.length}</b> 条 · 有封面 <b>${wc}</b> · 待补 <b>${DATA.length-wc}</b> · 当前显示 <b>${list.length}</b>`;
-$("grid").innerHTML=list.length?list.map(e=>`<article class="card">
-<div class="cover">${coverHtml(e)}</div><div class="body">
-<div class="title">${esc(e.title||e.id)}</div>
-<div class="meta"><span>${esc(e.id)}</span>${e.category?`<span class="tag">${esc(e.category)}</span>`:""}${(e.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
-<div class="prompt${openIds.has(e.id)?" open":""}">${esc(e.body)}</div>
-<div class="actions">
-<button class="act copy" data-copy="${esc(e.id)}" type="button">复制提示词</button>
-<button class="act more" data-more="${esc(e.id)}" type="button">${openIds.has(e.id)?"收起":"展开"}</button>
-<button class="act fav${favs.has(e.id)?" on":""}" data-fav="${esc(e.id)}" type="button" aria-label="收藏">★</button>
-</div></div></article>`).join(""):`<div class="empty">没有匹配的提示词，换个关键词试试。</div>`;
+const ncats=new Set(DATA.map(e=>e.category).filter(Boolean)).size;
+$("stats").innerHTML=[[DATA.length,"条提示词"],[ncats,"个分类"],[wc,"条有封面"],[DATA.length-wc,"条封面待定"],[favs.size,"条收藏"]].map(([n,t])=>`<span class="stat"><b>${n}</b>${t}</span>`).join("");
+$("count").innerHTML=`找到 <b>${list.length}</b> 条`;
+$("clear").style.display=q?"block":"none";
+const page=list.slice(0,shown);
+$("grid").innerHTML=page.length?page.map((e,idx)=>`<article class="card${openIds.has(e.id)?" open":""}" id="card-${esc(e.id)}">
+<div class="cover" data-cover="${esc(e.id)}">${coverHtml(e,idx)}</div>
+<div class="card-body">
+<div class="card-top"><span class="id">${esc(e.id)}</span><h3>${esc(e.title||e.id)}</h3><button class="fav${favs.has(e.id)?" on":""}" data-fav="${esc(e.id)}" type="button" aria-label="收藏">★</button></div>
+<div class="tags">${e.category?`<span class="tag cat">${esc(e.category)}</span>`:""}${(e.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
+<pre>${esc(e.body)}</pre>
+<div class="row"><button data-more="${esc(e.id)}" type="button">${openIds.has(e.id)?"收起":"展开全文"}</button><button class="copy" data-copy="${esc(e.id)}" type="button">复制提示词</button></div>
+</div></article>`).join(""):`<div class="empty" style="grid-column:1/-1">没有找到，换个词或重置筛选试试</div>`;
+$("more").style.display=list.length>shown?"block":"none";
+$("more").textContent=`加载更多（还剩 ${list.length-shown} 条）`;
 for(const b of $("grid").querySelectorAll("[data-copy]"))b.onclick=async()=>{
-const e=DATA.find(x=>x.id===b.dataset.copy);toast(await copyText(e.body)?"已复制："+(e.title||e.id):"复制失败，请手动选取")};
+const e=DATA.find(x=>x.id===b.dataset.copy);toast(await copyText(e.body)?"已复制，去生成吧":"复制失败，请手动选取")};
 for(const b of $("grid").querySelectorAll("[data-more]"))b.onclick=()=>{
 const id=b.dataset.more;openIds.has(id)?openIds.delete(id):openIds.add(id);render()};
+for(const b of $("grid").querySelectorAll("[data-cover]"))b.onclick=()=>{
+const id=b.dataset.cover;openIds.has(id)?openIds.delete(id):openIds.add(id);render()};
 for(const b of $("grid").querySelectorAll("[data-fav]"))b.onclick=()=>{
 const id=b.dataset.fav;favs.has(id)?favs.delete(id):favs.add(id);store.set([...favs]);render()}}
 // ---- 导入：JSON（export_json 输出）或 PromptKit 文本格式，本地解析 ----
@@ -2822,14 +2892,17 @@ if(!Array.isArray(list))throw new Error("JSON 需为数组")}
 else list=parseTxt(text);
 list=list.filter(e=>e&&(e.title||e.body)).map((e,i)=>({id:String(e.id||("P"+(i+1))),title:String(e.title||""),category:String(e.category||""),cover:String(e.cover||""),tags:Array.isArray(e.tags)?e.tags.map(String):[],body:String(e.body||"")}));
 if(!list.length)throw new Error("没解析出条目");
-DATA=list;category="";openIds.clear();$("resetBtn").hidden=false;renderCats();render();
+DATA=list;category="";tag="";shown=30;openIds.clear();$("resetBtn").hidden=false;renderCats();render();
 toast("已导入 "+list.length+" 条（仅本地展示）")}catch(err){toast("导入失败："+err.message)}
 ev.target.value=""});
-$("resetBtn").onclick=()=>{DATA=BUILTIN_DATA.slice();category="";openIds.clear();
+$("resetBtn").onclick=()=>{DATA=BUILTIN_DATA.slice();category="";tag="";shown=30;openIds.clear();
 $("resetBtn").hidden=true;renderCats();render();toast("已恢复内置库（205 条）")};
-$("q").addEventListener("input",render);
-$("onlyCover").onclick=()=>{onlyCover=!onlyCover;$("onlyCover").classList.toggle("on",onlyCover);render()};
-$("onlyFav").onclick=()=>{onlyFav=!onlyFav;$("onlyFav").classList.toggle("on",onlyFav);render()};
+$("q").addEventListener("input",()=>{shown=30;render()});
+$("clear").onclick=()=>{$("q").value="";shown=30;render();$("q").focus()};
+$("more").onclick=()=>{shown+=30;render()};
+$("random").onclick=()=>{const list=DATA.filter(e=>matches(e,$("q").value.trim()));if(!list.length)return;const e=list[Math.floor(Math.random()*list.length)];openIds.add(e.id);const i=list.indexOf(e);if(i>=shown)shown=i+1;render();const el=document.getElementById("card-"+e.id);if(el)el.scrollIntoView({behavior:"smooth",block:"center"})};
+$("onlyCover").onclick=()=>{onlyCover=!onlyCover;shown=30;$("onlyCover").classList.toggle("on",onlyCover);render()};
+$("onlyFav").onclick=()=>{onlyFav=!onlyFav;shown=30;$("onlyFav").classList.toggle("on",onlyFav);render()};
 renderCats();render();
 </script>
 </body>
