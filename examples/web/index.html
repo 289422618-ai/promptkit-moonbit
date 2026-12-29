@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PromptKit · 提示词小屋</title>
+<!--
+  PromptKit Web 演示（单文件，无依赖）
+  数据结构与库的 export_json 输出完全一致：
+    [{ "id", "title", "category", "cover", "tags": [...], "body" }, ...]
+  把你自己的库导出成 JSON 后，替换下方 SAMPLE_DATA，
+  或把 JSON 存为同目录 prompts.json 并改用 fetch 加载（见 README）。
+  cover 是封面图路径/URL（相对本文件）；为空或加载失败时显示占位封面。
+-->
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: #fdf6ff; --card: #ffffff; --ink: #342b4a; --muted: #8a7fa8;
+    --accent: #ff7eb6; --accent2: #7ec8ff; --line: #f0e4f7;
+    --radius: 18px; --shadow: 0 6px 24px rgba(150, 110, 200, .14);
+  }
+  body {
+    margin: 0; color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    background:
+      radial-gradient(600px 300px at 10% -5%, #ffe3f1 0, transparent 60%),
+      radial-gradient(600px 300px at 95% 0%, #dff2ff 0, transparent 60%),
+      var(--bg);
+    min-height: 100vh;
+  }
+  header { max-width: 1080px; margin: 0 auto; padding: 28px 16px 8px; }
+  h1 { margin: 0; font-size: clamp(24px, 5vw, 34px); letter-spacing: .02em; }
+  h1 .spark { color: var(--accent); }
+  .sub { color: var(--muted); margin: 6px 0 0; font-size: 14px; }
+  .stats { color: var(--muted); font-size: 13px; margin-top: 10px; }
+  .stats b { color: var(--ink); }
+  .toolbar {
+    max-width: 1080px; margin: 0 auto; padding: 14px 16px 4px;
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  }
+  .search {
+    flex: 1 1 220px; min-width: 0; padding: 11px 16px; font-size: 15px;
+    border: 2px solid var(--line); border-radius: 999px; background: #fff;
+    outline: none; color: var(--ink);
+  }
+  .search:focus { border-color: var(--accent); }
+  .chip {
+    border: 2px solid var(--line); background: #fff; color: var(--muted);
+    padding: 7px 14px; border-radius: 999px; font-size: 14px; cursor: pointer;
+    white-space: nowrap;
+  }
+  .chip.on {
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-color: transparent; color: #fff; font-weight: 600;
+  }
+  main {
+    max-width: 1080px; margin: 0 auto; padding: 16px;
+    display: grid; gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  }
+  .card {
+    background: var(--card); border-radius: var(--radius);
+    box-shadow: var(--shadow); overflow: hidden;
+    display: flex; flex-direction: column; min-width: 0;
+  }
+  .cover { aspect-ratio: 4 / 3; position: relative; background: #f6ecfd; }
+  .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cover .ph {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 6px; padding: 12px;
+    text-align: center; color: #fff;
+    background: linear-gradient(135deg, #ffb3d9, #a8d8ff 60%, #c3b2ff);
+  }
+  .cover .ph .big { font-size: 34px; font-weight: 700; line-height: 1; }
+  .cover .ph .hint { font-size: 12px; opacity: .9; word-break: break-all; }
+  .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .title { font-weight: 700; font-size: 15px; overflow-wrap: anywhere; }
+  .meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { background: #f6ecfd; border-radius: 999px; padding: 2px 9px; }
+  .prompt {
+    font-size: 13px; line-height: 1.55; color: #554a73; flex: 1;
+    display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical;
+    overflow: hidden; overflow-wrap: anywhere; white-space: pre-wrap;
+  }
+  .actions { display: flex; gap: 8px; }
+  button.act {
+    flex: 1; border: 0; cursor: pointer; padding: 9px 0; font-size: 14px;
+    border-radius: 12px; font-weight: 600;
+  }
+  .copy { background: linear-gradient(90deg, var(--accent), #ff9ec7); color: #fff; }
+  .fav { background: #f6ecfd; color: var(--muted); flex: 0 0 52px; }
+  .fav.on { color: var(--accent); }
+  .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 48px 0; }
+  footer { max-width: 1080px; margin: 0 auto; padding: 4px 16px 32px; color: var(--muted); font-size: 12px; }
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(80px);
+    background: var(--ink); color: #fff; padding: 10px 20px; border-radius: 999px;
+    font-size: 14px; transition: transform .25s; pointer-events: none; max-width: 90vw;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<header>
+  <h1>PromptKit <span class="spark">✦</span> 提示词小屋</h1>
+  <p class="sub">按封面挑提示词，一键复制。数据由 PromptKit 库 <code>export_json</code> 导出。</p>
+  <p class="stats" id="stats"></p>
+</header>
+
+<div class="toolbar">
+  <input class="search" id="q" type="search" placeholder="搜索标题 / 标签 / 正文…">
+  <span id="cats"></span>
+  <button class="chip" id="onlyCover" type="button">只看有封面</button>
+  <button class="chip" id="onlyFav" type="button">★ 收藏</button>
+</div>
+
+<main id="grid"></main>
+<footer>PromptKit（MoonBit）演示 UI · cover 为空或图片加载失败时显示占位封面 · 收藏保存在本机浏览器</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+// ---- 数据：与 export_json 输出同构。替换成你自己的导出即可。 ----
+const SAMPLE_DATA = [
+  { "id": "MV206", "title": "九秒特写", "category": "视频",
+    "cover": "covers/MV206.webp", "tags": ["人像", "特写", "9s"],
+    "body": "{{角色}} 正对镜头 9 秒，{{镜头}} 固定不动，皮肤与发丝细节清晰。" },
+  { "id": "MV207", "title": "城市夜驾", "category": "视频",
+    "cover": "covers/MV207.webp", "tags": ["汽车", "夜景", "运镜"],
+    "body": "一辆 {{车型}} 穿过 {{城市}}，湿润路面倒映霓虹，车尾四分之三跟拍。" },
+  { "id": "MV208", "title": "产品主图", "category": "图片",
+    "cover": "", "tags": ["产品", "影棚"],
+    "body": "{{产品}} 放在深色反光面上，单侧轮廓光，大量留白。" },
+  { "id": "P4", "title": "无编号草稿", "category": "",
+    "cover": "", "tags": [],
+    "body": "只有正文、没有元数据也可以，会自动编号。" }
+];
+
+// ---- 收藏：localStorage 在沙箱/隐私模式可能抛错，全部兜底 ----
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem("promptkit-favs") || "[]"); }
+          catch (e) { return []; } },
+  set(v) { try { localStorage.setItem("promptkit-favs", JSON.stringify(v)); }
+           catch (e) { /* 忽略：收藏仅本次会话有效 */ } }
+};
+let favs = new Set(store.get());
+let category = "";        // "" = 全部分类
+let onlyCover = false, onlyFav = false;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g,
+  (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 1600);
+}
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+    ta.remove(); return ok;
+  }
+}
+
+function categories(data) {
+  const seen = [];
+  for (const e of data) if (e.category && !seen.includes(e.category)) seen.push(e.category);
+  return seen;
+}
+
+function renderCats() {
+  const all = ["", ...categories(SAMPLE_DATA)];
+  $("cats").innerHTML = all.map((c) =>
+    `<button class="chip${c === category ? " on" : ""}" data-cat="${esc(c)}" type="button">${esc(c || "全部")}</button>`
+  ).join(" ");
+  for (const b of $("cats").querySelectorAll("button"))
+    b.onclick = () => { category = b.dataset.cat; renderCats(); render(); };
+}
+
+function matches(e, q) {
+  if (category && e.category !== category) return false;
+  if (onlyCover && !e.cover) return false;
+  if (onlyFav && !favs.has(e.id)) return false;
+  if (!q) return true;
+  const hay = [e.id, e.title, e.category, ...(e.tags || []), e.body]
+    .join(" ").toLowerCase();
+  return q.toLowerCase().split(/\s+/).filter(Boolean)
+    .every((term) => hay.includes(term));   // 多词 AND，与库 search_all 一致
+}
+
+function coverHtml(e) {
+  const ph = `<div class="ph"><div class="big">${esc((e.title || "?").slice(0, 1))}</div>` +
+    `<div class="hint">${e.cover ? esc(e.cover) : "暂无封面"}</div></div>`;
+  if (!e.cover) return ph;
+  return ph + `<img src="${esc(e.cover)}" alt="${esc(e.title)} 封面" loading="lazy"
+    onerror="this.remove()">`;
+}
+
+function render() {
+  const q = $("q").value.trim();
+  const list = SAMPLE_DATA.filter((e) => matches(e, q));
+  const withCover = SAMPLE_DATA.filter((e) => e.cover).length;
+  $("stats").innerHTML =
+    `共 <b>${SAMPLE_DATA.length}</b> 条 · 有封面 <b>${withCover}</b> · ` +
+    `待补 <b>${SAMPLE_DATA.length - withCover}</b> · 当前显示 <b>${list.length}</b>`;
+  $("grid").innerHTML = list.length ? list.map((e) => `
+    <article class="card">
+      <div class="cover">${coverHtml(e)}</div>
+      <div class="body">
+        <div class="title">${esc(e.title || e.id)}</div>
+        <div class="meta"><span>${esc(e.id)}</span>${
+          e.category ? `<span class="tag">${esc(e.category)}</span>` : ""}${
+          (e.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+        <div class="prompt">${esc(e.body)}</div>
+        <div class="actions">
+          <button class="act copy" data-copy="${esc(e.id)}" type="button">复制提示词</button>
+          <button class="act fav${favs.has(e.id) ? " on" : ""}" data-fav="${esc(e.id)}"
+            type="button" aria-label="收藏">★</button>
+        </div>
+      </div>
+    </article>`).join("")
+    : `<div class="empty">没有匹配的提示词，换个关键词试试。</div>`;
+
+  for (const b of $("grid").querySelectorAll("[data-copy]"))
+    b.onclick = async () => {
+      const e = SAMPLE_DATA.find((x) => x.id === b.dataset.copy);
+      toast(await copyText(e.body) ? "已复制：" + (e.title || e.id) : "复制失败，请手动选取");
+    };
+  for (const b of $("grid").querySelectorAll("[data-fav]"))
+    b.onclick = () => {
+      const id = b.dataset.fav;
+      favs.has(id) ? favs.delete(id) : favs.add(id);
+      store.set([...favs]); render();
+    };
+}
+
+$("q").addEventListener("input", render);
+$("onlyCover").onclick = () => {
+  onlyCover = !onlyCover; $("onlyCover").classList.toggle("on", onlyCover); render();
+};
+$("onlyFav").onclick = () => {
+  onlyFav = !onlyFav; $("onlyFav").classList.toggle("on", onlyFav); render();
+};
+renderCats(); render();
+</script>
+</body>
+</html>

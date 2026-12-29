@@ -21,6 +21,7 @@
 - [输入格式](#输入格式)
 - [API](#api)
 - [示例输出](#示例输出)
+- [Web 演示 UI](#web-演示-ui)
 - [架构设计](#架构设计)
 - [项目结构](#项目结构)
 - [已知边界](#已知边界)
@@ -153,6 +154,19 @@ Without cover yet:
 Validation issues: 0
 ```
 
+## Web 演示 UI
+
+[`examples/web/index.html`](examples/web/index.html) 是仓库自带的单文件
+演示界面（动漫风、零依赖、移动端不溢出）：搜索（多词 AND，与
+`search_all` 一致）、分类筛选、只看有封面、收藏、一键复制提示词，
+卡片封面位直接用条目的 `cover` 字段，图片缺失时显示占位封面。
+
+数据与库对齐：页面里的 `SAMPLE_DATA` 就是 `export_json` 的输出结构
+（`id/title/category/cover/tags/body`）。用自己的库时，先用
+`export_json(parse_library(文本))` 导出 JSON，替换 `SAMPLE_DATA` 即可；
+`cover` 写相对 `index.html` 的图片路径（如 `covers/MV206.webp`）
+或图片 URL。直接用浏览器打开该文件就能看，不需要起服务。
+
 ## 架构设计
 
 ```text
@@ -183,6 +197,7 @@ analytics_test.mbt       分析模块黑盒测试（4 个）
 cover_test.mbt           封面支持黑盒测试（4 个）
 cmd/main/main.mbt        可运行示例
 examples/sample.txt      样例提示词库
+examples/web/index.html  Web 演示 UI（单文件，数据同 export_json）
 CHANGELOG.md             更新记录
 CONTRIBUTING.md          参与贡献说明
 LICENSE                  MIT
