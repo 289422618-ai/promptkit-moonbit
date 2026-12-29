@@ -6,9 +6,15 @@ import {
 }
 
 // Values
+pub fn category_counts(Array[Entry]) -> Array[Count]
+
 pub fn dedupe(Array[Entry]) -> Array[Entry]
 
 pub fn duplicate_ids(Array[Entry]) -> Array[String]
+
+pub fn entries_with_variables(Array[Entry]) -> Array[Entry]
+
+pub fn entries_without_variables(Array[Entry]) -> Array[Entry]
 
 pub fn export_json(Array[Entry]) -> String
 
@@ -22,6 +28,10 @@ pub fn filter_by_category(Array[Entry], String) -> Array[Entry]
 
 pub fn filter_by_tag(Array[Entry], String) -> Array[Entry]
 
+pub fn filter_with_cover(Array[Entry]) -> Array[Entry]
+
+pub fn filter_without_cover(Array[Entry]) -> Array[Entry]
+
 pub fn find_by_id(Array[Entry], String) -> Entry?
 
 pub fn json_escape(String) -> String
@@ -30,23 +40,36 @@ pub fn parse_library(String) -> Array[Entry]
 
 pub fn search(Array[Entry], String) -> Array[Entry]
 
+pub fn search_all(Array[Entry], String) -> Array[Entry]
+
 pub fn sort_by_id(Array[Entry]) -> Array[Entry]
 
 pub fn sort_by_title(Array[Entry]) -> Array[Entry]
 
 pub fn stats(Array[Entry]) -> Stats
 
+pub fn tag_counts(Array[Entry]) -> Array[Count]
+
 pub fn validate(Array[Entry]) -> Array[String]
+
+pub fn variable_names(Array[Entry]) -> Array[String]
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Count {
+  name : String
+  count : Int32
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) struct Entry {
   id : String
   title : String
   category : String
   tags : Array[String]
+  cover : String
   body : String
 }
 
@@ -63,6 +86,7 @@ pub(all) struct Stats {
   tags : Int32
   total_body_chars : Int32
   with_variables : Int32
+  with_cover : Int32
 }
 
 // Type aliases

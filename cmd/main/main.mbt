@@ -6,6 +6,7 @@
 const LIBRARY_TEXT : String = "## MV206 | Nine-second close-up\n" +
   "tags: portrait, close-up, 9s\n" +
   "category: video\n" +
+  "cover: covers/MV206.webp\n" +
   "---\n" +
   "{{角色}} faces the camera for 9 seconds, {{镜头}} stays fixed, " +
   "skin and hair detail stays sharp.\n" +
@@ -13,6 +14,7 @@ const LIBRARY_TEXT : String = "## MV206 | Nine-second close-up\n" +
   "## MV207 | City night drive\n" +
   "标签：汽车，夜景、运镜\n" +
   "分类：video\n" +
+  "封面：covers/MV207.webp\n" +
   "---\n" +
   "A {{车型}} crosses {{城市}} at night, neon reflections on wet asphalt, " +
   "rear three-quarter tracking shot.\n" +
@@ -30,7 +32,8 @@ fn main {
   println("PromptKit demo")
   println(
     "entries=\{s.total} categories=\{s.categories} tags=\{s.tags} " +
-    "with_variables=\{s.with_variables} body_chars=\{s.total_body_chars}",
+    "with_variables=\{s.with_variables} with_cover=\{s.with_cover} " +
+    "body_chars=\{s.total_body_chars}",
   )
   println("")
   println("Search \"night\":")
@@ -56,6 +59,11 @@ fn main {
       println("Missing: \{filled.missing.length()}")
     }
     None => println("MV207 not found")
+  }
+  println("")
+  println("Without cover yet:")
+  for entry in @lib.filter_without_cover(entries) {
+    println("  [\{entry.id}] \{entry.title}")
   }
   println("")
   println("Validation issues: \{@lib.validate(entries).length()}")

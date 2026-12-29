@@ -4,11 +4,11 @@
 >
 > MoonBit 线上开源黑客松 2026–2027 · 十二月赛参赛项目（报名初审已通过）
 >
-> 作者：San's · 许可证：MIT · 版本：0.2.0
+> 作者：San's · 许可证：MIT · 版本：0.3.0
 
 一个零依赖的 MoonBit 库 + 可运行示例，用来管理纯文本提示词库：
 解析、搜索、按标签/分类筛选、提取并填充 `{{变量}}`、去重、校验、
-统计、频次分析，以及导出 Markdown（可回读）/ JSON。
+统计、频次分析、封面引用管理，以及导出 Markdown（可回读）/ JSON。
 
 适合把散落在文档里的视频/图片提示词整理成一个可搜索、可复用、
 可批量换角色/车型/场景的库——例如 200+ 条提示词的个人库，
@@ -39,6 +39,7 @@
 | 整库换一套变量批量生成 | 逐条复制粘贴 | `variable_names` 先列全库变量，填一次渲染整库 |
 | 接网页/其他工具 | 导出格式不稳定 | `export_json`；`export_markdown` 可回读（round-trip） |
 | 中英文混排元数据 | 格式各写各的 | `tags:`/`标签：`、`category:`/`分类：` 都认 |
+| 按封面挑提示词、查哪些还没封面 | 图和词分开存，对不上 | 条目带 `cover:` 封面引用，`filter_without_cover` 一键待补清单 |
 
 边界也很明确：这是一个**文本库处理库**，不是 AI 生成工具——
 不调用任何模型 API、不联网、不读文件（见[已知边界](#已知边界)），
@@ -58,7 +59,7 @@ moon version
 
 ```bash
 moon run cmd/main   # 可运行示例：解析→搜索→填充→导出 JSON
-moon test           # 15 个黑盒测试
+moon test           # 19 个黑盒测试
 moon check          # 类型检查
 ```
 
@@ -71,12 +72,14 @@ moon check          # 类型检查
 ## MV206 | 九秒特写
 tags: 人像, 特写, 9s
 category: 视频
+cover: covers/MV206.webp
 ---
 {{角色}} 正对镜头 9 秒，{{镜头}} 固定不动。
 ===
 ## MV207 | 城市夜驾
 标签：汽车，夜景、运镜
 分类：视频
+封面：covers/MV207.webp
 ---
 一辆 {{车型}} 穿过 {{城市}}，湿润路面倒映霓虹。
 ===
@@ -87,8 +90,11 @@ category: 视频
 规则：
 
 - 标题行 `## 编号 | 标题`，编号可省（自动 `P1`、`P2`…）。
-- 元数据键支持 `tags:` / `tag:` / `标签:` / `标签：` 与
-  `category:` / `分类:` / `分类：`；标签分隔符支持 `, ， 、 ; ；`。
+- 元数据键支持 `tags:` / `tag:` / `标签:` / `标签：`、
+  `category:` / `分类:` / `分类：` 与 `cover:` / `封面:` / `封面：`；
+  标签分隔符支持 `, ， 、 ; ；`。
+- `cover` 是封面图的路径或 URL（库只存引用、不存图片），可选；
+  没有封面行的旧库照常解析，`cover` 为空字符串。
 - `---` 分隔元数据与正文；没有元数据时正文可直接写。
 - 第一个标题之前的文字视为前言，忽略。支持 CRLF 换行。
 - 完整样例见 [`examples/sample.txt`](examples/sample.txt)。
@@ -102,13 +108,14 @@ category: 视频
 | `parse_library(text)` | 解析文本库为 `Array[Entry]` |
 | `search(entries, query)` | 大小写不敏感子串搜索（编号/标题/分类/标签/正文） |
 | `filter_by_tag` / `filter_by_category` | 精确筛选（大小写不敏感） |
+| `filter_with_cover` / `filter_without_cover` | 有封面条目 / 待补封面清单（0.3.0 新增） |
 | `find_by_id(entries, id)` | 按编号查找，返回 `Entry?` |
 | `extract_variables(body)` | 提取 `{{变量}}` 名，去重保序 |
 | `fill_template(body, values)` | 填充变量；缺失的保留占位符并在 `missing` 里报告 |
 | `dedupe(entries)` | 按正文去重（空正文按标题），保留首条 |
 | `duplicate_ids(entries)` | 列出重复编号 |
 | `validate(entries)` | 空标题/空正文/无标签/重复编号的问题清单 |
-| `stats(entries)` | 条目数、分类数、标签数、正文总长、含变量条数 |
+| `stats(entries)` | 条目数、分类数、标签数、正文总长、含变量条数、含封面条数 `with_cover` |
 | `sort_by_id` / `sort_by_title` | 字典序排序副本，不改原数组 |
 | `export_markdown(entries)` | 导回文本库格式，解析结果与原条目一致（round-trip） |
 | `export_json(entries)` / `json_escape(s)` | 导出 JSON 数组 / 转义字符串 |
@@ -133,7 +140,7 @@ category: 视频
 
 ```text
 PromptKit demo
-entries=3 categories=2 tags=8 with_variables=3 body_chars=270
+entries=3 categories=2 tags=8 with_variables=3 with_cover=2 body_chars=270
 
 Search "night":
   [MV207] City night drive (tags: 汽车, 夜景, 运镜)
@@ -141,6 +148,8 @@ Search "night":
 Variables in MV207: 车型, 城市
 Filled: A Mercedes-AMG GT 50 crosses 雨后的城市街道 at night, ...
 Missing: 0
+Without cover yet:
+  [MV208] Product hero shot
 Validation issues: 0
 ```
 
@@ -171,6 +180,7 @@ promptkit.mbt            核心库：解析/搜索/填充/校验/导出
 analytics.mbt            分析模块：多词搜索/频次表/变量索引
 promptkit_test.mbt       核心黑盒测试（11 个）
 analytics_test.mbt       分析模块黑盒测试（4 个）
+cover_test.mbt           封面支持黑盒测试（4 个）
 cmd/main/main.mbt        可运行示例
 examples/sample.txt      样例提示词库
 CHANGELOG.md             更新记录
@@ -185,6 +195,7 @@ LICENSE                  MIT
 - `stats.total_body_chars` 按 UTF-16 code unit 计长。
 - 搜索是子串匹配，不是分词/语义搜索；`search_all` 是多词 AND。
 - 不调用模型 API、不生成图片/视频；生成环节交给使用者的工具链。
+  封面只存路径/URL 引用，图片文件本身不进库。
 
 ## 路线图
 

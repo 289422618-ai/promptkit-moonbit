@@ -13,6 +13,10 @@ pub(all) struct Entry {
   title : String
   category : String
   tags : Array[String]
+  /// Cover image reference (path or URL) for browsing the library
+  /// visually; "" means no cover yet. The library stores only the
+  /// reference, never image bytes.
+  cover : String
   body : String
 }
 
@@ -34,6 +38,7 @@ pub(all) struct Stats {
   tags : Int32
   total_body_chars : Int32
   with_variables : Int32
+  with_cover : Int32
 }
 
 ///|
@@ -104,6 +109,7 @@ fn make_entry(
   title : String,
   category : String,
   tags : Array[String],
+  cover : String,
   body_lines : Array[String],
 ) -> Entry {
   let final_id = if trimmed(id).is_empty() {
@@ -116,6 +122,7 @@ fn make_entry(
     title: trimmed(title),
     category: trimmed(category),
     tags,
+    cover: trimmed(cover),
     body: trimmed(body_lines.join("\n")),
   }
 }
@@ -130,6 +137,7 @@ fn make_entry(
 /// ## MV206 | Nine-second close-up
 /// tags: portrait, close-up, 9s
 /// category: video
+/// cover: covers/MV206.webp
 /// ---
 /// Prompt body, may span lines and contain {{variables}}.
 /// ===
@@ -137,8 +145,11 @@ fn make_entry(
 /// Body directly, no metadata and no `---` needed.
 /// ```
 ///
-/// Metadata keys accept `tags:` / `tag:` / `标签:` / `标签：` and
-/// `category:` / `分类:` / `分类：`. Tag lists accept `, ， 、 ; ；`.
+/// Metadata keys accept `tags:` / `tag:` / `标签:` / `标签：`,
+/// `category:` / `分类:` / `分类：` and `cover:` / `封面:` / `封面：`
+/// (a cover image path or URL; optional, old libraries without it
+/// parse unchanged with `cover == ""`).
+/// Tag lists accept `, ， 、 ; ；`.
 /// Text before the first header is ignored. Entries without an id get
 /// an automatic id `P1`, `P2`, ... based on their position.
 pub fn parse_library(text : String) -> Array[Entry] {
@@ -149,13 +160,14 @@ pub fn parse_library(text : String) -> Array[Entry] {
   let mut title = ""
   let mut category = ""
   let mut tags : Array[String] = []
+  let mut cover = ""
   let mut body_lines : Array[String] = []
   for raw_line in split_lines(text) {
     let line = trimmed(raw_line)
     if line == "===" {
       if started {
         entries.push(
-          make_entry(entries.length(), id, title, category, tags, body_lines),
+          make_entry(entries.length(), id, title, category, tags, cover, body_lines),
         )
       }
       started = false
@@ -164,11 +176,12 @@ pub fn parse_library(text : String) -> Array[Entry] {
       title = ""
       category = ""
       tags = []
+      cover = ""
       body_lines = []
     } else if line.has_prefix("## ") || line == "##" {
       if started {
         entries.push(
-          make_entry(entries.length(), id, title, category, tags, body_lines),
+          make_entry(entries.length(), id, title, category, tags, cover, body_lines),
         )
       }
       let header = trimmed(line[2:].to_owned())
@@ -186,6 +199,7 @@ pub fn parse_library(text : String) -> Array[Entry] {
       in_body = false
       category = ""
       tags = []
+      cover = ""
       body_lines = []
     } else if !started {
       // Preamble before the first entry: ignored.
@@ -199,9 +213,13 @@ pub fn parse_library(text : String) -> Array[Entry] {
           match after_any_prefix(line, ["category:", "分类:", "分类："]) {
             Some(value) => category = trimmed(value)
             None =>
-              if !line.is_empty() {
-                in_body = true
-                body_lines.push(raw_line)
+              match after_any_prefix(line, ["cover:", "封面:", "封面："]) {
+                Some(value) => cover = trimmed(value)
+                None =>
+                  if !line.is_empty() {
+                    in_body = true
+                    body_lines.push(raw_line)
+                  }
               }
           }
       }
@@ -211,7 +229,7 @@ pub fn parse_library(text : String) -> Array[Entry] {
   }
   if started {
     entries.push(
-      make_entry(entries.length(), id, title, category, tags, body_lines),
+      make_entry(entries.length(), id, title, category, tags, cover, body_lines),
     )
   }
   entries
@@ -273,6 +291,31 @@ pub fn filter_by_category(
   let result : Array[Entry] = []
   for entry in entries {
     if entry.category.to_lower() == wanted {
+      result.push(entry)
+    }
+  }
+  result
+}
+
+///|
+/// Entries that already have a cover image reference, in library order.
+pub fn filter_with_cover(entries : Array[Entry]) -> Array[Entry] {
+  let result : Array[Entry] = []
+  for entry in entries {
+    if !trimmed(entry.cover).is_empty() {
+      result.push(entry)
+    }
+  }
+  result
+}
+
+///|
+/// Entries still missing a cover — the to-do list when adding covers
+/// to a library (blocked or not-yet-made covers show up here).
+pub fn filter_without_cover(entries : Array[Entry]) -> Array[Entry] {
+  let result : Array[Entry] = []
+  for entry in entries {
+    if trimmed(entry.cover).is_empty() {
       result.push(entry)
     }
   }
@@ -400,6 +443,8 @@ pub fn duplicate_ids(entries : Array[Entry]) -> Array[String] {
 ///|
 /// Human-readable problems with a library: empty title/body, no tags,
 /// and duplicate ids. An empty result means the library is clean.
+/// A missing cover is not a problem: covers are optional (use
+/// `filter_without_cover` for that checklist instead).
 pub fn validate(entries : Array[Entry]) -> Array[String] {
   let issues : Array[String] = []
   for entry in entries {
@@ -433,13 +478,15 @@ fn distinct_count(values : Array[String]) -> Int32 {
 
 ///|
 /// Totals for a library overview: entry/category/tag counts, total body
-/// length (in UTF-16 code units, as MoonBit strings measure), and how
-/// many entries contain at least one `{{variable}}`.
+/// length (in UTF-16 code units, as MoonBit strings measure), how
+/// many entries contain at least one `{{variable}}`, and how many
+/// already have a cover (`with_cover`).
 pub fn stats(entries : Array[Entry]) -> Stats {
   let categories : Array[String] = []
   let all_tags : Array[String] = []
   let mut total_body_chars = 0
   let mut with_variables = 0
+  let mut with_cover = 0
   for entry in entries {
     categories.push(entry.category)
     for tag in entry.tags {
@@ -449,6 +496,9 @@ pub fn stats(entries : Array[Entry]) -> Stats {
     if extract_variables(entry.body).length() > 0 {
       with_variables = with_variables + 1
     }
+    if !trimmed(entry.cover).is_empty() {
+      with_cover = with_cover + 1
+    }
   }
   {
     total: entries.length(),
@@ -456,6 +506,7 @@ pub fn stats(entries : Array[Entry]) -> Stats {
     tags: distinct_count(all_tags),
     total_body_chars,
     with_variables,
+    with_cover,
   }
 }
 
@@ -502,6 +553,9 @@ pub fn export_markdown(entries : Array[Entry]) -> String {
     if !trimmed(entry.category).is_empty() {
       out.write_string("category: " + entry.category + "\n")
     }
+    if !trimmed(entry.cover).is_empty() {
+      out.write_string("cover: " + entry.cover + "\n")
+    }
     out.write_string("---\n")
     out.write_string(entry.body)
     out.write_string("\n")
@@ -527,7 +581,8 @@ pub fn json_escape(s : String) -> String {
 }
 
 ///|
-/// Export as a JSON array of objects with id/title/category/tags/body,
+/// Export as a JSON array of objects with
+/// id/title/category/cover/tags/body,
 /// ready to feed a web page or another tool.
 pub fn export_json(entries : Array[Entry]) -> String {
   let out = StringBuilder()
@@ -541,6 +596,7 @@ pub fn export_json(entries : Array[Entry]) -> String {
     out.write_string("  {\"id\": \"" + json_escape(entry.id) + "\"")
     out.write_string(", \"title\": \"" + json_escape(entry.title) + "\"")
     out.write_string(", \"category\": \"" + json_escape(entry.category) + "\"")
+    out.write_string(", \"cover\": \"" + json_escape(entry.cover) + "\"")
     out.write_string(", \"tags\": [")
     let mut tag_index = 0
     for tag in entry.tags {
