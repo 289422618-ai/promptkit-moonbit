@@ -5,248 +5,1011 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PromptKit · 提示词小屋</title>
 <!--
-  PromptKit Web 演示（单文件，无依赖）
-  数据结构与库的 export_json 输出完全一致：
-    [{ "id", "title", "category", "cover", "tags": [...], "body" }, ...]
-  把你自己的库导出成 JSON 后，替换下方 SAMPLE_DATA，
-  或把 JSON 存为同目录 prompts.json 并改用 fetch 加载（见 README）。
-  cover 是封面图路径/URL（相对本文件）；为空或加载失败时显示占位封面。
+  PromptKit Web 演示（单文件，无依赖，代码与内置数据均为本仓库原创）
+  内置 72 条原创示例（同 examples/library.txt），数据结构与库 export_json 一致。
+  可导入自己的 .txt（PromptKit 文本格式）或 .json（export_json 输出）本地展示，不上传。
+  cover 为封面路径/URL；图片缺失时显示按分类配色的自制占位封面，换真封面只改 cover 路径。
 -->
 <style>
-  * { box-sizing: border-box; }
-  :root {
-    --bg: #fdf6ff; --card: #ffffff; --ink: #342b4a; --muted: #8a7fa8;
-    --accent: #ff7eb6; --accent2: #7ec8ff; --line: #f0e4f7;
-    --radius: 18px; --shadow: 0 6px 24px rgba(150, 110, 200, .14);
-  }
-  body {
-    margin: 0; color: var(--ink);
-    font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
-    background:
-      radial-gradient(600px 300px at 10% -5%, #ffe3f1 0, transparent 60%),
-      radial-gradient(600px 300px at 95% 0%, #dff2ff 0, transparent 60%),
-      var(--bg);
-    min-height: 100vh;
-  }
-  header { max-width: 1080px; margin: 0 auto; padding: 28px 16px 8px; }
-  h1 { margin: 0; font-size: clamp(24px, 5vw, 34px); letter-spacing: .02em; }
-  h1 .spark { color: var(--accent); }
-  .sub { color: var(--muted); margin: 6px 0 0; font-size: 14px; }
-  .stats { color: var(--muted); font-size: 13px; margin-top: 10px; }
-  .stats b { color: var(--ink); }
-  .toolbar {
-    max-width: 1080px; margin: 0 auto; padding: 14px 16px 4px;
-    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
-  }
-  .search {
-    flex: 1 1 220px; min-width: 0; padding: 11px 16px; font-size: 15px;
-    border: 2px solid var(--line); border-radius: 999px; background: #fff;
-    outline: none; color: var(--ink);
-  }
-  .search:focus { border-color: var(--accent); }
-  .chip {
-    border: 2px solid var(--line); background: #fff; color: var(--muted);
-    padding: 7px 14px; border-radius: 999px; font-size: 14px; cursor: pointer;
-    white-space: nowrap;
-  }
-  .chip.on {
-    background: linear-gradient(90deg, var(--accent), var(--accent2));
-    border-color: transparent; color: #fff; font-weight: 600;
-  }
-  main {
-    max-width: 1080px; margin: 0 auto; padding: 16px;
-    display: grid; gap: 16px;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
-  }
-  .card {
-    background: var(--card); border-radius: var(--radius);
-    box-shadow: var(--shadow); overflow: hidden;
-    display: flex; flex-direction: column; min-width: 0;
-  }
-  .cover { aspect-ratio: 4 / 3; position: relative; background: #f6ecfd; }
-  .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .cover .ph {
-    position: absolute; inset: 0; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 6px; padding: 12px;
-    text-align: center; color: #fff;
-    background: linear-gradient(135deg, #ffb3d9, #a8d8ff 60%, #c3b2ff);
-  }
-  .cover .ph .big { font-size: 34px; font-weight: 700; line-height: 1; }
-  .cover .ph .hint { font-size: 12px; opacity: .9; word-break: break-all; }
-  .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-  .title { font-weight: 700; font-size: 15px; overflow-wrap: anywhere; }
-  .meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; }
-  .tag { background: #f6ecfd; border-radius: 999px; padding: 2px 9px; }
-  .prompt {
-    font-size: 13px; line-height: 1.55; color: #554a73; flex: 1;
-    display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical;
-    overflow: hidden; overflow-wrap: anywhere; white-space: pre-wrap;
-  }
-  .actions { display: flex; gap: 8px; }
-  button.act {
-    flex: 1; border: 0; cursor: pointer; padding: 9px 0; font-size: 14px;
-    border-radius: 12px; font-weight: 600;
-  }
-  .copy { background: linear-gradient(90deg, var(--accent), #ff9ec7); color: #fff; }
-  .fav { background: #f6ecfd; color: var(--muted); flex: 0 0 52px; }
-  .fav.on { color: var(--accent); }
-  .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 48px 0; }
-  footer { max-width: 1080px; margin: 0 auto; padding: 4px 16px 32px; color: var(--muted); font-size: 12px; }
-  .toast {
-    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(80px);
-    background: var(--ink); color: #fff; padding: 10px 20px; border-radius: 999px;
-    font-size: 14px; transition: transform .25s; pointer-events: none; max-width: 90vw;
-  }
-  .toast.show { transform: translateX(-50%) translateY(0); }
+*{box-sizing:border-box}
+:root{--bg:#fff7fb;--card:#fff;--ink:#33263d;--muted:#8a7a96;--accent:#ff6fae;--accent2:#8b7cf6;--pink2:#ff9ec7;--sky:#5ec8e6;--mint:#3ecf9a;--sun:#ffb84d;--line:#f3dce9;--radius:22px;--shadow:0 8px 24px rgba(255,111,174,.13)}
+body{margin:0;color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(circle at 12% 0,#ffe3f0 0,transparent 34%),radial-gradient(circle at 92% 8%,#e2dcff 0,transparent 30%),var(--bg);min-height:100vh}
+header{max-width:1080px;margin:0 auto;padding:28px 16px 8px}
+h1{margin:0;font-size:clamp(24px,5vw,34px)}h1 .spark{color:var(--accent)}
+.sub{color:var(--muted);margin:6px 0 0;font-size:14px}.stats{color:var(--muted);font-size:13px;margin-top:10px}.stats b{color:var(--ink)}
+.toolbar{max-width:1080px;margin:0 auto;padding:14px 16px 4px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.search{flex:1 1 220px;min-width:0;padding:11px 16px;font-size:15px;border:2px solid var(--line);border-radius:999px;background:#fff;outline:none;color:var(--ink)}
+.search:focus{border-color:var(--accent)}
+.chip{border:2px solid var(--line);background:#fff;color:var(--muted);padding:7px 14px;border-radius:999px;font-size:14px;cursor:pointer;white-space:nowrap}
+.chip.on{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);box-shadow:0 4px 14px rgba(51,38,61,.05);transition:.18s;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.cover{aspect-ratio:4/3;position:relative;background:#f6ecfd}
+.cover img{width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0}
+.cover .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px;text-align:center;color:#fff}
+.cover .ph .big{font-size:26px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.cover .ph .cat{font-size:12px;opacity:.92;background:rgba(255,255,255,.25);padding:2px 10px;border-radius:999px}
+.body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.title{font-weight:700;font-size:15px;overflow-wrap:anywhere}
+.meta{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px}
+.tag{background:#f3efff;color:#6d5bd0;border-radius:999px;padding:2px 9px}
+.prompt{font-size:13px;line-height:1.55;color:#554a73;flex:1;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:pre-wrap}
+.prompt.open{display:block;-webkit-line-clamp:unset}
+.actions{display:flex;gap:8px}
+button.act{flex:1;border:0;cursor:pointer;padding:9px 0;font-size:14px;border-radius:12px;font-weight:600}
+.copy{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.more{background:#ffeef5;color:#d64f8c;flex:0 0 64px}
+.fav{background:#f6ecfd;color:var(--muted);flex:0 0 52px}.fav.on{color:var(--sun)}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:48px 0}
+footer{max-width:1080px;margin:0 auto;padding:4px 16px 32px;color:var(--muted);font-size:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;padding:10px 20px;border-radius:999px;font-size:14px;transition:transform .25s;pointer-events:none;max-width:90vw}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@media(prefers-color-scheme:dark){:root{--bg:#1d1829;--card:#2a233c;--ink:#f6eefc;--muted:#b8a8cc;--line:#453a5e;--shadow:0 8px 24px rgba(0,0,0,.35)}body{background:radial-gradient(circle at 12% 0,#3d2440 0,transparent 34%),radial-gradient(circle at 92% 8%,#2c2a55 0,transparent 30%),var(--bg)}.search,.chip{background:var(--card);color:var(--ink)}.tag{background:#3a3157;color:#c4b5fd}.prompt{color:var(--muted)}}
+.card:hover{transform:translateY(-3px);border-color:var(--pink2);box-shadow:var(--shadow)}
 </style>
 </head>
 <body>
 <header>
-  <h1>PromptKit <span class="spark">✦</span> 提示词小屋</h1>
-  <p class="sub">按封面挑提示词，一键复制。数据由 PromptKit 库 <code>export_json</code> 导出。</p>
-  <p class="stats" id="stats"></p>
+<h1>PromptKit <span class="spark">✦</span> 提示词小屋</h1>
+<p class="sub">内置 72 条原创示例 · 按封面挑提示词，一键复制 · 可导入自己的提示词库（本地解析，不上传）</p>
+<p class="stats" id="stats"></p>
 </header>
-
 <div class="toolbar">
-  <input class="search" id="q" type="search" placeholder="搜索标题 / 标签 / 正文…">
-  <span id="cats"></span>
-  <button class="chip" id="onlyCover" type="button">只看有封面</button>
-  <button class="chip" id="onlyFav" type="button">★ 收藏</button>
+<input class="search" id="q" type="search" placeholder="搜索标题 / 标签 / 正文（多词空格分隔）…">
+<span id="cats"></span>
+<button class="chip" id="onlyCover" type="button">只看有封面</button>
+<button class="chip" id="onlyFav" type="button">★ 收藏</button>
+<button class="chip" id="importBtn" type="button">导入我的库</button>
+<button class="chip" id="resetBtn" type="button" hidden>恢复内置库</button>
+<input type="file" id="file" accept=".txt,.json,text/plain,application/json" hidden>
 </div>
-
 <main id="grid"></main>
-<footer>PromptKit（MoonBit）演示 UI · cover 为空或图片加载失败时显示占位封面 · 收藏保存在本机浏览器</footer>
+<footer>PromptKit（MoonBit）演示 UI · 内置数据为本仓库原创示例 · cover 缺图时显示分类占位封面 · 收藏保存在本机浏览器</footer>
 <div class="toast" id="toast"></div>
-
 <script>
-// ---- 数据：与 export_json 输出同构。替换成你自己的导出即可。 ----
-const SAMPLE_DATA = [
-  { "id": "EX01", "title": "九秒特写", "category": "视频",
-    "cover": "covers/EX01.webp", "tags": ["人像", "特写", "9s"],
-    "body": "{{角色}} 正对镜头 9 秒，{{镜头}} 固定不动，皮肤与发丝细节清晰。" },
-  { "id": "EX02", "title": "城市夜驾", "category": "视频",
-    "cover": "covers/EX02.webp", "tags": ["汽车", "夜景", "运镜"],
-    "body": "一辆 {{车型}} 穿过 {{城市}}，湿润路面倒映霓虹，车尾四分之三跟拍。" },
-  { "id": "EX03", "title": "产品主图", "category": "图片",
-    "cover": "", "tags": ["产品", "影棚"],
-    "body": "{{产品}} 放在深色反光面上，单侧轮廓光，大量留白。" },
-  { "id": "P4", "title": "无编号草稿", "category": "",
-    "cover": "", "tags": [],
-    "body": "只有正文、没有元数据也可以，会自动编号。" }
+const BUILTIN_DATA = [
+ {
+  "id": "PK001",
+  "title": "阳台浇花打招呼",
+  "category": "日常陪伴",
+  "cover": "covers/PK001.webp",
+  "tags": [
+   "阳台",
+   "清晨",
+   "治愈"
+  ],
+  "body": "竖屏手持镜头，{{角色}}在阳台给一排小盆栽浇水，听见动静抬头笑一下，说：{{台词}}。晨光从栏杆外斜进来，水珠在叶尖闪，画面停在她把水壶放下的动作。"
+ },
+ {
+  "id": "PK002",
+  "title": "超市推车选酸奶",
+  "category": "日常陪伴",
+  "cover": "covers/PK002.webp",
+  "tags": [
+   "超市",
+   "生活",
+   "跟拍"
+  ],
+  "body": "跟拍成年女生推着购物车慢慢走，在冷柜前拿起两盒酸奶左右比，扭头问镜头选哪个。货架灯光均匀，背景人声很轻，最后把一盒放进车里推走。"
+ },
+ {
+  "id": "PK003",
+  "title": "雨天门口递伞",
+  "category": "日常陪伴",
+  "cover": "covers/PK003.webp",
+  "tags": [
+   "雨天",
+   "门口",
+   "温情"
+  ],
+  "body": "固定机位拍玄关，{{角色}}撑开一把{{颜色}}雨伞递向镜头，雨声贴近，伞面水珠滚落。她小声提醒路上滑，镜头接过伞走进雨里回头看她挥手。"
+ },
+ {
+  "id": "PK004",
+  "title": "厨房试吃新菜",
+  "category": "日常陪伴",
+  "cover": "covers/PK004.webp",
+  "tags": [
+   "厨房",
+   "试吃",
+   "烟火气"
+  ],
+  "body": "灶台边热气升起，成年男生夹起一筷子刚出锅的菜吹了吹，递到镜头前请先尝。抽油烟机声作底，窗外天色发蓝，结尾他自己也吃一口点头。"
+ },
+ {
+  "id": "PK005",
+  "title": "沙发拼图下午",
+  "category": "日常陪伴",
+  "cover": "covers/PK005.webp",
+  "tags": [
+   "客厅",
+   "拼图",
+   "慢生活"
+  ],
+  "body": "俯拍茶几上的拼图，{{角色}}趴在沙发边找一块{{图案}}碎片，找到了轻轻按进去。阳光在地毯上慢慢移动，猫在旁边睡着，全程不说话只有纸片轻响。"
+ },
+ {
+  "id": "PK006",
+  "title": "楼下取快递",
+  "category": "日常陪伴",
+  "cover": "",
+  "tags": [
+   "小区",
+   "傍晚",
+   "日常"
+  ],
+  "body": "傍晚跟拍下楼取快递，成年女生抱着纸箱往回走，路灯刚亮。她把箱子换到另一边胳膊，对镜头说今晚拆箱，单元门在身后合上。"
+ },
+ {
+  "id": "PK007",
+  "title": "电梯里整理刘海",
+  "category": "自拍日常",
+  "cover": "covers/PK007.webp",
+  "tags": [
+   "自拍",
+   "电梯",
+   "碎片"
+  ],
+  "body": "手机前置自拍，成年女生在电梯里对着镜面整理刘海，楼层数字跳动。她冲镜头眨一下眼，门开时自然转身走出去，画面轻微晃动。"
+ },
+ {
+  "id": "PK008",
+  "title": "工位午休伸懒腰",
+  "category": "自拍日常",
+  "cover": "covers/PK008.webp",
+  "tags": [
+   "自拍",
+   "办公室",
+   "午休"
+  ],
+  "body": "{{角色}}把手机靠在水杯边自拍，摘下耳机伸个懒腰，打了个小哈欠。窗边光线柔和，桌上摊着{{物品}}，她趴下前对镜头比了个休息的手势。"
+ },
+ {
+  "id": "PK009",
+  "title": "试衣间转一圈",
+  "category": "自拍日常",
+  "cover": "covers/PK009.webp",
+  "tags": [
+   "自拍",
+   "穿搭",
+   "试衣"
+  ],
+  "body": "试衣间镜前自拍，成年女生穿{{服装}}慢慢转一圈，裙摆或衣角轻轻摆动。她凑近看领口细节，退后两步点头，镜面边缘露出挂着的另外两件衣服。"
+ },
+ {
+  "id": "PK010",
+  "title": "夜跑后擦汗",
+  "category": "自拍日常",
+  "cover": "covers/PK010.webp",
+  "tags": [
+   "自拍",
+   "夜跑",
+   "运动"
+  ],
+  "body": "夜跑结束的自拍，成年男生额头有汗，拧开水瓶喝一口，路灯在他身后连成一串。他喘着气对镜头报今天的公里数，笑得有点得意。"
+ },
+ {
+  "id": "PK011",
+  "title": "化妆台最后一笔",
+  "category": "自拍日常",
+  "cover": "covers/PK011.webp",
+  "tags": [
+   "自拍",
+   "妆容",
+   "近景"
+  ],
+  "body": "近景自拍，{{角色}}在化妆台前补最后一笔{{妆品}}，抿了抿唇检查两边。她把头发拨到耳后，对镜头笑一下，台灯暖光落在侧脸。"
+ },
+ {
+  "id": "PK012",
+  "title": "天台风把头发吹乱",
+  "category": "自拍日常",
+  "cover": "",
+  "tags": [
+   "自拍",
+   "天台",
+   "风"
+  ],
+  "body": "天台自拍，风把成年女生的长发吹得乱飞，她一边笑一边用手压住。身后是傍晚的城市天际线，她对镜头喊风太大了，画面被风吹得发抖。"
+ },
+ {
+  "id": "PK013",
+  "title": "桥头卖花姑娘",
+  "category": "古风场景",
+  "cover": "covers/PK013.webp",
+  "tags": [
+   "古风",
+   "桥",
+   "市井"
+  ],
+  "body": "清晨薄雾里，卖花姑娘挑着花担走过石桥，竹篮里是刚摘的{{花名}}。她在桥头停下整理花束，河面有渔船缓缓划过，远处传来更夫的梆子声。"
+ },
+ {
+  "id": "PK014",
+  "title": "书院窗边抄诗",
+  "category": "古风场景",
+  "cover": "covers/PK014.webp",
+  "tags": [
+   "古风",
+   "书院",
+   "静"
+  ],
+  "body": "书院窗边，年轻书生蘸墨抄写诗句，笔尖停顿后继续。窗外竹影摇动，案上镇纸压着半张纸，镜头从砚台慢慢移到他专注的侧脸。"
+ },
+ {
+  "id": "PK015",
+  "title": "茶楼听说书",
+  "category": "古风场景",
+  "cover": "covers/PK015.webp",
+  "tags": [
+   "古风",
+   "茶楼",
+   "热闹"
+  ],
+  "body": "茶楼二楼，{{角色}}端着盖碗听楼下说书，听到精彩处跟着众人拍手。醒木一响满堂安静，窗外街市人来人往，热气从茶碗里升起来。"
+ },
+ {
+  "id": "PK016",
+  "title": "雪夜提灯归家",
+  "category": "古风场景",
+  "cover": "covers/PK016.webp",
+  "tags": [
+   "古风",
+   "雪夜",
+   "灯笼"
+  ],
+  "body": "雪夜小巷，成年女子提着纸灯笼深一脚浅一脚往家走，灯光照亮飘雪。她在自家门前抖掉肩上的雪，门环轻响，屋里透出暖黄的光。"
+ },
+ {
+  "id": "PK017",
+  "title": "荷塘采莲小船",
+  "category": "古风场景",
+  "cover": "covers/PK017.webp",
+  "tags": [
+   "古风",
+   "荷塘",
+   "夏日"
+  ],
+  "body": "小船穿过荷叶丛，采莲女把莲蓬放进竹筐，惊起一只蜻蜓。{{时段}}的光落在水面上，她哼着不成调的小曲，船桨划出细细的波纹。"
+ },
+ {
+  "id": "PK018",
+  "title": "山寺钟声清晨",
+  "category": "古风场景",
+  "cover": "",
+  "tags": [
+   "古风",
+   "山寺",
+   "清晨"
+  ],
+  "body": "山寺清晨，僧人撞响大钟，钟声在山谷里回荡。台阶上有扫落叶的小沙弥，香炉青烟直上，镜头从钟楼缓缓拉远到云雾里的山门。"
+ },
+ {
+  "id": "PK019",
+  "title": "老街修鞋摊",
+  "category": "城市漫游",
+  "cover": "covers/PK019.webp",
+  "tags": [
+   "城市",
+   "老街",
+   "手艺"
+  ],
+  "body": "老街转角的修鞋摊，老师傅戴着老花镜钉鞋掌，锤子起落有节奏。{{角色}}坐在小板凳上等，旁边晾着一排修好的鞋，街口有自行车铃声。"
+ },
+ {
+  "id": "PK020",
+  "title": "地铁换乘人流",
+  "category": "城市漫游",
+  "cover": "covers/PK020.webp",
+  "tags": [
+   "城市",
+   "地铁",
+   "通勤"
+  ],
+  "body": "地铁换乘通道延时摄影，人流像河水一样分合，广告灯箱一格格亮着。镜头固定在立柱旁，最后画面慢下来，一个人逆着人流小跑赶车。"
+ },
+ {
+  "id": "PK021",
+  "title": "天桥看晚高峰",
+  "category": "城市漫游",
+  "cover": "covers/PK021.webp",
+  "tags": [
+   "城市",
+   "天桥",
+   "车流"
+  ],
+  "body": "站在天桥上俯拍晚高峰，车灯连成两条光带，{{交通工具}}从桥下穿过。风把镜头吹得轻晃，远处高楼的窗户一盏盏亮起来。"
+ },
+ {
+  "id": "PK022",
+  "title": "菜市场挑番茄",
+  "category": "城市漫游",
+  "cover": "covers/PK022.webp",
+  "tags": [
+   "城市",
+   "菜市",
+   "生活"
+  ],
+  "body": "菜市场摊位前，成年阿姨拿起番茄掂了掂，又放下换一个，摊主笑着多塞一把小葱。镜头贴近菜筐的水珠，背景吆喝声此起彼伏。"
+ },
+ {
+  "id": "PK023",
+  "title": "书店角落翻旧书",
+  "category": "城市漫游",
+  "cover": "covers/PK023.webp",
+  "tags": [
+   "城市",
+   "书店",
+   "安静"
+  ],
+  "body": "独立书店角落，{{角色}}抽出一本旧书翻到扉页，手指停在手写的日期上。店里放着轻音乐，窗边有人写字，镜头停在书页泛黄的边缘。"
+ },
+ {
+  "id": "PK024",
+  "title": "江边夜市收摊",
+  "category": "城市漫游",
+  "cover": "",
+  "tags": [
+   "城市",
+   "夜市",
+   "收摊"
+  ],
+  "body": "夜市收尾时分，摊主把灯串一串串摘下，折叠桌椅摞起来。江风吹动塑料布，最后一锅{{小吃}}冒着热气，环卫车从街口慢慢开过。"
+ },
+ {
+  "id": "PK025",
+  "title": "草原云影移动",
+  "category": "自然风光",
+  "cover": "covers/PK025.webp",
+  "tags": [
+   "自然",
+   "草原",
+   "延时"
+  ],
+  "body": "延时镜头拍草原，云朵的影子在大地上缓慢移动，羊群像白点散开又聚拢。远山轮廓清晰，风吹草浪一层层推向镜头。"
+ },
+ {
+  "id": "PK026",
+  "title": "瀑布边的水雾",
+  "category": "自然风光",
+  "cover": "covers/PK026.webp",
+  "tags": [
+   "自然",
+   "瀑布",
+   "清凉"
+  ],
+  "body": "{{地点}}的瀑布从岩壁跌落，水雾在阳光里挂出小彩虹。镜头贴近水潭边的青苔，水珠溅上镜片，轰鸣声盖过一切。"
+ },
+ {
+  "id": "PK027",
+  "title": "秋林落叶小径",
+  "category": "自然风光",
+  "cover": "covers/PK027.webp",
+  "tags": [
+   "自然",
+   "秋天",
+   "森林"
+  ],
+  "body": "林间小径铺满落叶，镜头低角度向前推进，脚步踩出沙沙声。阳光从枝叶缝隙漏下来，一只松鼠抱着松果窜上树干。"
+ },
+ {
+  "id": "PK028",
+  "title": "海岛退潮赶海",
+  "category": "自然风光",
+  "cover": "covers/PK028.webp",
+  "tags": [
+   "自然",
+   "海岛",
+   "赶海"
+  ],
+  "body": "退潮后的滩涂亮得像镜子，{{角色}}提着小桶弯腰找贝壳，远处渔船搁在浅滩上。海风带着咸味，天边云层被夕阳染成粉色。"
+ },
+ {
+  "id": "PK029",
+  "title": "雪山脚下经幡",
+  "category": "自然风光",
+  "cover": "covers/PK029.webp",
+  "tags": [
+   "自然",
+   "雪山",
+   "风"
+  ],
+  "body": "雪山脚下经幡被风吹得猎猎作响，镜头从幡绳摇到雪峰。草甸上牦牛低头吃草，云影掠过山坡，空气透亮得能看清岩纹。"
+ },
+ {
+  "id": "PK030",
+  "title": "雨后梯田反光",
+  "category": "自然风光",
+  "cover": "",
+  "tags": [
+   "自然",
+   "梯田",
+   "雨后"
+  ],
+  "body": "雨后梯田层层反光，像碎镜子铺满山坡。农人牵着水牛走过田埂，倒影跟着晃，镜头缓缓升起露出整片山谷。"
+ },
+ {
+  "id": "PK031",
+  "title": "巷口面馆挑面",
+  "category": "美食探店",
+  "cover": "covers/PK031.webp",
+  "tags": [
+   "美食",
+   "面馆",
+   "烟火"
+  ],
+  "body": "巷口小面馆，师傅把面挑进碗里浇上{{浇头}}，热气扑上镜头。食客掰开一次性筷子拌匀，吸溜一口，墙上菜单被油烟熏得发黄。"
+ },
+ {
+  "id": "PK032",
+  "title": "烘焙店出炉时刻",
+  "category": "美食探店",
+  "cover": "covers/PK032.webp",
+  "tags": [
+   "美食",
+   "烘焙",
+   "治愈"
+  ],
+  "body": "烘焙店烤箱打开，{{面包}}金黄鼓起，店员戴着厚手套把托盘端出来。黄油香气仿佛透过屏幕，橱窗外有人停下脚步往里看。"
+ },
+ {
+  "id": "PK033",
+  "title": "夜市烤串翻面",
+  "category": "美食探店",
+  "cover": "covers/PK033.webp",
+  "tags": [
+   "美食",
+   "夜市",
+   "烧烤"
+  ],
+  "body": "烤架上肉串滋滋冒油，摊主撒一把孜然翻面，火星溅起。镜头贴近焦香的边缘，旁边冰柜里汽水瓶挂着水珠。"
+ },
+ {
+  "id": "PK034",
+  "title": "茶馆盖碗茶",
+  "category": "美食探店",
+  "cover": "covers/PK034.webp",
+  "tags": [
+   "美食",
+   "茶馆",
+   "慢"
+  ],
+  "body": "老茶馆里伙计提着长嘴壶凌空添水，水线稳稳落进盖碗。{{角色}}用碗盖撇开茶叶，听邻桌摆龙门阵，竹椅吱呀作响。"
+ },
+ {
+  "id": "PK035",
+  "title": "水果摊切西瓜",
+  "category": "美食探店",
+  "cover": "covers/PK035.webp",
+  "tags": [
+   "美食",
+   "水果",
+   "夏天"
+  ],
+  "body": "水果摊老板手起刀落切开西瓜，红瓤黑籽，汁水顺着刀面流。顾客接过一块当场咬下，冰柜嗡嗡响，夏天的蝉声在背景里。"
+ },
+ {
+  "id": "PK036",
+  "title": "深夜便利店关东煮",
+  "category": "美食探店",
+  "cover": "",
+  "tags": [
+   "美食",
+   "便利店",
+   "深夜"
+  ],
+  "body": "深夜便利店，{{角色}}站在关东煮锅前犹豫，店员帮她夹起{{食材}}装进纸杯。窗外街道空荡，店里灯光白亮，她端着杯子坐在窗边吃。"
+ },
+ {
+  "id": "PK037",
+  "title": "橘猫占领键盘",
+  "category": "萌宠日常",
+  "cover": "covers/PK037.webp",
+  "tags": [
+   "萌宠",
+   "猫",
+   "搞笑"
+  ],
+  "body": "橘猫整只趴在键盘上，屏幕跳出一串乱码，主人无奈地把手悬在半空。猫尾巴有一下没一下扫过鼠标，眼睛眯成一条缝。"
+ },
+ {
+  "id": "PK038",
+  "title": "小狗雨衣出门",
+  "category": "萌宠日常",
+  "cover": "covers/PK038.webp",
+  "tags": [
+   "萌宠",
+   "狗",
+   "雨天"
+  ],
+  "body": "小狗穿着{{颜色}}雨衣站在门口，帽子耷拉下来遮住一只眼睛。主人蹲下帮它扶正，它兴奋地原地转圈，爪子在地垫上踩出湿印。"
+ },
+ {
+  "id": "PK039",
+  "title": "仓鼠囤瓜子",
+  "category": "萌宠日常",
+  "cover": "covers/PK039.webp",
+  "tags": [
+   "萌宠",
+   "仓鼠",
+   "可爱"
+  ],
+  "body": "仓鼠把瓜子一颗颗塞进腮帮子，脸颊鼓成两个小包。它跑回小屋又探出头，胡须抖动，镜头贴近玻璃拍它的小爪子。"
+ },
+ {
+  "id": "PK040",
+  "title": "鹦鹉学门铃",
+  "category": "萌宠日常",
+  "cover": "covers/PK040.webp",
+  "tags": [
+   "萌宠",
+   "鹦鹉",
+   "搞笑"
+  ],
+  "body": "鹦鹉站在架子上学门铃声，学得惟妙惟肖，主人几次起身去开门都扑空。它歪头看着镜头，又叫了一声，翅膀得意地抖了抖。"
+ },
+ {
+  "id": "PK041",
+  "title": "金毛叼拖鞋",
+  "category": "萌宠日常",
+  "cover": "covers/PK041.webp",
+  "tags": [
+   "萌宠",
+   "金毛",
+   "温情"
+  ],
+  "body": "金毛叼着拖鞋小跑过来，把鞋放在{{角色}}脚边，尾巴摇成螺旋桨。它坐下仰头等夸奖，眼睛亮晶晶，地板上留下一串脚印。"
+ },
+ {
+  "id": "PK042",
+  "title": "猫咪窗台看鸟",
+  "category": "萌宠日常",
+  "cover": "",
+  "tags": [
+   "萌宠",
+   "猫",
+   "窗台"
+  ],
+  "body": "猫咪蹲在窗台上盯着外面的麻雀，尾巴尖轻轻抽动，发出咔咔声。玻璃上映出它的影子，麻雀飞走后它回头看镜头，一脸不甘心。"
+ },
+ {
+  "id": "PK043",
+  "title": "晨跑过桥",
+  "category": "运动活力",
+  "cover": "covers/PK043.webp",
+  "tags": [
+   "运动",
+   "跑步",
+   "清晨"
+  ],
+  "body": "清晨跟拍跑者过桥，呼吸带出白气，桥下江面有薄雾。{{角色}}的脚步声和心跳声叠在一起，太阳从楼群后面升起来。"
+ },
+ {
+  "id": "PK044",
+  "title": "球场三分绝杀",
+  "category": "运动活力",
+  "cover": "covers/PK044.webp",
+  "tags": [
+   "运动",
+   "篮球",
+   "热血"
+  ],
+  "body": "街头球场最后一攻，球员运球晃开防守，后撤步三分出手，球在空中划弧线。围观人群屏住呼吸，球进网的瞬间全场跳起来。"
+ },
+ {
+  "id": "PK045",
+  "title": "滑板碗池腾空",
+  "category": "运动活力",
+  "cover": "covers/PK045.webp",
+  "tags": [
+   "运动",
+   "滑板",
+   "街头"
+  ],
+  "body": "滑手从碗池边缘冲起腾空，板在脚下翻转，落地时轮子擦出声响。镜头低角度跟随，夕阳把影子拉得很长。"
+ },
+ {
+  "id": "PK046",
+  "title": "瑜伽天台日出",
+  "category": "运动活力",
+  "cover": "covers/PK046.webp",
+  "tags": [
+   "运动",
+   "瑜伽",
+   "日出"
+  ],
+  "body": "天台上{{角色}}铺开瑜伽垫，迎着日出做拜日式，动作缓慢连贯。城市还在苏醒，远处有早班公交驶过，呼吸声清晰可闻。"
+ },
+ {
+  "id": "PK047",
+  "title": "骑行爬坡登顶",
+  "category": "运动活力",
+  "cover": "covers/PK047.webp",
+  "tags": [
+   "运动",
+   "骑行",
+   "山路"
+  ],
+  "body": "骑行者咬牙爬最后一段坡，汗水滴在车架上，登顶后单手扶把举起水壶。山风灌满衣衫，脚下是盘山公路和层层梯田。"
+ },
+ {
+  "id": "PK048",
+  "title": "泳池出发跳水",
+  "category": "运动活力",
+  "cover": "",
+  "tags": [
+   "运动",
+   "游泳",
+   "出发"
+  ],
+  "body": "泳池边发令声响，选手跃入水中，水花压得很小。水下镜头跟拍划臂蹬腿，气泡串串上升，池底蓝线快速后退。"
+ },
+ {
+  "id": "PK049",
+  "title": "晨会白板涂改",
+  "category": "职场日常",
+  "cover": "covers/PK049.webp",
+  "tags": [
+   "职场",
+   "会议",
+   "团队"
+  ],
+  "body": "晨会白板前，{{角色}}把昨天的计划划掉重写，同事们端着咖啡提意见。马克笔声沙沙，窗外阳光照进会议室，有人把便利贴贴满一角。"
+ },
+ {
+  "id": "PK050",
+  "title": "工位绿植浇水",
+  "category": "职场日常",
+  "cover": "covers/PK050.webp",
+  "tags": [
+   "职场",
+   "工位",
+   "治愈"
+  ],
+  "body": "午休时给工位绿植浇水，水珠落在叶片上，旁边显示器还亮着待办清单。镜头慢慢推近新芽，办公室背景声渐渐安静下来。"
+ },
+ {
+  "id": "PK051",
+  "title": "加班夜宵分食",
+  "category": "职场日常",
+  "cover": "covers/PK051.webp",
+  "tags": [
+   "职场",
+   "加班",
+   "夜宵"
+  ],
+  "body": "深夜办公室只剩一排工位亮着，几个人分食一盒{{夜宵}}，键盘声停了。有人伸懒腰看窗外，城市灯火像星星落在地面。"
+ },
+ {
+  "id": "PK052",
+  "title": "新人第一天领电脑",
+  "category": "职场日常",
+  "cover": "covers/PK052.webp",
+  "tags": [
+   "职场",
+   "新人",
+   "入职"
+  ],
+  "body": "新人抱着新电脑跟在行政身后找工位，工牌挂绳晃来晃去。同事们抬头打招呼，她把背包放下，深吸一口气按下开机键。"
+ },
+ {
+  "id": "PK053",
+  "title": "仓库盘点扫码",
+  "category": "职场日常",
+  "cover": "covers/PK053.webp",
+  "tags": [
+   "职场",
+   "仓库",
+   "盘点"
+  ],
+  "body": "仓库货架间，工作人员推着小车逐件扫码，滴滴声不断。{{角色}}爬上梯子核对顶层箱子，灰尘在光柱里飘，清单一项项打勾。"
+ },
+ {
+  "id": "PK054",
+  "title": "客服耳机微笑",
+  "category": "职场日常",
+  "cover": "",
+  "tags": [
+   "职场",
+   "客服",
+   "微笑"
+  ],
+  "body": "客服戴着耳机对屏幕微笑，手指在键盘上飞快记录。挂断后她摘下耳机揉揉耳朵，端起水杯喝一口，又迎接下一通来电。"
+ },
+ {
+  "id": "PK055",
+  "title": "古镇清晨石板路",
+  "category": "旅行打卡",
+  "cover": "covers/PK055.webp",
+  "tags": [
+   "旅行",
+   "古镇",
+   "清晨"
+  ],
+  "body": "古镇清晨石板路还湿着，{{角色}}拖着小行李箱走过，轮子声在巷子里回响。早餐铺子掀开蒸笼，白气漫过青瓦屋檐。"
+ },
+ {
+  "id": "PK056",
+  "title": "山顶云海日出",
+  "category": "旅行打卡",
+  "cover": "covers/PK056.webp",
+  "tags": [
+   "旅行",
+   "山顶",
+   "云海"
+  ],
+  "body": "山顶观景台人群裹着外套等日出，云海在脚下翻涌。太阳跃出云层的瞬间有人欢呼，镜头从人群剪影摇到金色云海。"
+ },
+ {
+  "id": "PK057",
+  "title": "海边灯塔黄昏",
+  "category": "旅行打卡",
+  "cover": "covers/PK057.webp",
+  "tags": [
+   "旅行",
+   "灯塔",
+   "黄昏"
+  ],
+  "body": "灯塔在黄昏里亮起第一束光，{{角色}}沿着礁石小路往回走。海浪拍岸，渔船的灯一盏盏亮起，天色从橙红渐变成深蓝。"
+ },
+ {
+  "id": "PK058",
+  "title": "沙漠驼队剪影",
+  "category": "旅行打卡",
+  "cover": "covers/PK058.webp",
+  "tags": [
+   "旅行",
+   "沙漠",
+   "驼队"
+  ],
+  "body": "沙丘脊线上驼队缓缓前行，剪影被夕阳拉长。风卷起细沙，铃铛声若隐若现，镜头固定直到队伍走下沙丘背面。"
+ },
+ {
+  "id": "PK059",
+  "title": "雪乡木屋炊烟",
+  "category": "旅行打卡",
+  "cover": "covers/PK059.webp",
+  "tags": [
+   "旅行",
+   "雪乡",
+   "冬天"
+  ],
+  "body": "雪乡木屋顶积着厚雪，炊烟笔直升起。{{角色}}推开院门，雪从门楣上簌簌落下，屋里传来炖菜的香气和笑声。"
+ },
+ {
+  "id": "PK060",
+  "title": "湖畔露营帐篷",
+  "category": "旅行打卡",
+  "cover": "",
+  "tags": [
+   "旅行",
+   "露营",
+   "湖畔"
+  ],
+  "body": "湖畔帐篷前支起小桌，{{角色}}煮着一壶茶看水面倒影。远山轮廓倒映湖中，偶尔有鱼跃出水面，晚风把帐篷布吹得轻响。"
+ },
+ {
+  "id": "PK061",
+  "title": "除夕包饺子",
+  "category": "节日氛围",
+  "cover": "covers/PK061.webp",
+  "tags": [
+   "节日",
+   "除夕",
+   "饺子"
+  ],
+  "body": "除夕厨房一家人围桌包饺子，面粉沾在鼻尖上。{{角色}}把一枚硬币包进饺子做记号，电视里晚会声作背景，窗外有零星鞭炮。"
+ },
+ {
+  "id": "PK062",
+  "title": "中秋阳台赏月",
+  "category": "节日氛围",
+  "cover": "covers/PK062.webp",
+  "tags": [
+   "节日",
+   "中秋",
+   "月亮"
+  ],
+  "body": "中秋夜阳台摆着月饼和柚子，一家人抬头看圆月。孩子用手指比划月亮大小，茶杯热气升起，远处楼群窗户亮着暖光。"
+ },
+ {
+  "id": "PK063",
+  "title": "端午河边龙舟",
+  "category": "节日氛围",
+  "cover": "covers/PK063.webp",
+  "tags": [
+   "节日",
+   "端午",
+   "龙舟"
+  ],
+  "body": "河边龙舟竞渡，鼓手敲得震天响，船桨齐刷刷入水。岸边观众挥着小旗，{{角色}}举着粽子边吃边喊加油，水花溅上石阶。"
+ },
+ {
+  "id": "PK064",
+  "title": "生日吹蜡烛",
+  "category": "节日氛围",
+  "cover": "covers/PK064.webp",
+  "tags": [
+   "节日",
+   "生日",
+   "蛋糕"
+  ],
+  "body": "关灯的房间里蛋糕蜡烛摇曳，{{角色}}闭眼许愿，朋友们小声唱生日歌。她一口气吹灭蜡烛，掌声和笑声一起响起来。"
+ },
+ {
+  "id": "PK065",
+  "title": "圣诞市集热红酒",
+  "category": "节日氛围",
+  "cover": "covers/PK065.webp",
+  "tags": [
+   "节日",
+   "市集",
+   "冬日"
+  ],
+  "body": "冬日市集灯串闪烁，摊主把热饮倒进马克杯，香气混着松枝味。{{角色}}捧着杯子暖手，呵出的白气在灯光里散开。"
+ },
+ {
+  "id": "PK066",
+  "title": "元宵灯会猜谜",
+  "category": "节日氛围",
+  "cover": "",
+  "tags": [
+   "节日",
+   "元宵",
+   "灯会"
+  ],
+  "body": "元宵灯会人头攒动，灯谜条在风里翻飞。{{角色}}踮脚读一条谜面，朋友在旁边出主意，猜中后摊主递来一盏小兔子灯。"
+ },
+ {
+  "id": "PK067",
+  "title": "空间站看地球",
+  "category": "科幻幻想",
+  "cover": "covers/PK067.webp",
+  "tags": [
+   "科幻",
+   "太空",
+   "地球"
+  ],
+  "body": "空间站舷窗边，宇航员漂浮着看地球缓缓转动，云层和海洋在脚下。舱内仪器轻响，她伸手轻触玻璃，倒影和蓝色星球重叠。"
+ },
+ {
+  "id": "PK068",
+  "title": "机器人学做饭",
+  "category": "科幻幻想",
+  "cover": "covers/PK068.webp",
+  "tags": [
+   "科幻",
+   "机器人",
+   "搞笑"
+  ],
+  "body": "家用机器人系着围裙学煎蛋，机械臂小心翼翼翻面，蛋黄还是破了。它歪头分析失败原因，屏幕上跳出一行重新学习的字。"
+ },
+ {
+  "id": "PK069",
+  "title": "海底城市玻璃穹顶",
+  "category": "科幻幻想",
+  "cover": "covers/PK069.webp",
+  "tags": [
+   "科幻",
+   "海底",
+   "城市"
+  ],
+  "body": "海底城市玻璃穹顶外鱼群游过，{{角色}}站在观景廊里看鲸鱼的影子掠过头顶。穹顶内灯光柔和，孩子们贴着玻璃挥手。"
+ },
+ {
+  "id": "PK070",
+  "title": "时间邮局寄信",
+  "category": "科幻幻想",
+  "cover": "covers/PK070.webp",
+  "tags": [
+   "幻想",
+   "邮局",
+   "时间"
+  ],
+  "body": "时间邮局里，老邮差把信塞进标着年份的格子。{{角色}}写给十年后的自己，封口时犹豫了一下，又在信封角画了个小太阳。"
+ },
+ {
+  "id": "PK071",
+  "title": "云端列车进站",
+  "category": "科幻幻想",
+  "cover": "covers/PK071.webp",
+  "tags": [
+   "幻想",
+   "列车",
+   "云端"
+  ],
+  "body": "列车穿过云层驶进悬浮车站，车门打开涌出雾气。乘客提着行李走下站台，脚下是翻滚的云海，广播声在高空显得遥远。"
+ },
+ {
+  "id": "PK072",
+  "title": "森林精灵修路灯",
+  "category": "科幻幻想",
+  "cover": "",
+  "tags": [
+   "幻想",
+   "森林",
+   "精灵"
+  ],
+  "body": "夜幕森林里，小精灵提着工具箱修理一盏蘑菇路灯，萤火虫在旁边打光。灯亮起的瞬间，整条林间小路的路灯次第亮起。"
+ }
 ];
-
-// ---- 收藏：localStorage 在沙箱/隐私模式可能抛错，全部兜底 ----
-const store = {
-  get() { try { return JSON.parse(localStorage.getItem("promptkit-favs") || "[]"); }
-          catch (e) { return []; } },
-  set(v) { try { localStorage.setItem("promptkit-favs", JSON.stringify(v)); }
-           catch (e) { /* 忽略：收藏仅本次会话有效 */ } }
-};
-let favs = new Set(store.get());
-let category = "";        // "" = 全部分类
-let onlyCover = false, onlyFav = false;
-
-const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g,
-  (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
-function toast(msg) {
-  const t = $("toast"); t.textContent = msg; t.classList.add("show");
-  setTimeout(() => t.classList.remove("show"), 1600);
-}
-
-async function copyText(text) {
-  try { await navigator.clipboard.writeText(text); return true; }
-  catch (e) {
-    const ta = document.createElement("textarea");
-    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta); ta.select();
-    let ok = false;
-    try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
-    ta.remove(); return ok;
-  }
-}
-
-function categories(data) {
-  const seen = [];
-  for (const e of data) if (e.category && !seen.includes(e.category)) seen.push(e.category);
-  return seen;
-}
-
-function renderCats() {
-  const all = ["", ...categories(SAMPLE_DATA)];
-  $("cats").innerHTML = all.map((c) =>
-    `<button class="chip${c === category ? " on" : ""}" data-cat="${esc(c)}" type="button">${esc(c || "全部")}</button>`
-  ).join(" ");
-  for (const b of $("cats").querySelectorAll("button"))
-    b.onclick = () => { category = b.dataset.cat; renderCats(); render(); };
-}
-
-function matches(e, q) {
-  if (category && e.category !== category) return false;
-  if (onlyCover && !e.cover) return false;
-  if (onlyFav && !favs.has(e.id)) return false;
-  if (!q) return true;
-  const hay = [e.id, e.title, e.category, ...(e.tags || []), e.body]
-    .join(" ").toLowerCase();
-  return q.toLowerCase().split(/\s+/).filter(Boolean)
-    .every((term) => hay.includes(term));   // 多词 AND，与库 search_all 一致
-}
-
-function coverHtml(e) {
-  const ph = `<div class="ph"><div class="big">${esc((e.title || "?").slice(0, 1))}</div>` +
-    `<div class="hint">${e.cover ? esc(e.cover) : "暂无封面"}</div></div>`;
-  if (!e.cover) return ph;
-  return ph + `<img src="${esc(e.cover)}" alt="${esc(e.title)} 封面" loading="lazy"
-    onerror="this.remove()">`;
-}
-
-function render() {
-  const q = $("q").value.trim();
-  const list = SAMPLE_DATA.filter((e) => matches(e, q));
-  const withCover = SAMPLE_DATA.filter((e) => e.cover).length;
-  $("stats").innerHTML =
-    `共 <b>${SAMPLE_DATA.length}</b> 条 · 有封面 <b>${withCover}</b> · ` +
-    `待补 <b>${SAMPLE_DATA.length - withCover}</b> · 当前显示 <b>${list.length}</b>`;
-  $("grid").innerHTML = list.length ? list.map((e) => `
-    <article class="card">
-      <div class="cover">${coverHtml(e)}</div>
-      <div class="body">
-        <div class="title">${esc(e.title || e.id)}</div>
-        <div class="meta"><span>${esc(e.id)}</span>${
-          e.category ? `<span class="tag">${esc(e.category)}</span>` : ""}${
-          (e.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>
-        <div class="prompt">${esc(e.body)}</div>
-        <div class="actions">
-          <button class="act copy" data-copy="${esc(e.id)}" type="button">复制提示词</button>
-          <button class="act fav${favs.has(e.id) ? " on" : ""}" data-fav="${esc(e.id)}"
-            type="button" aria-label="收藏">★</button>
-        </div>
-      </div>
-    </article>`).join("")
-    : `<div class="empty">没有匹配的提示词，换个关键词试试。</div>`;
-
-  for (const b of $("grid").querySelectorAll("[data-copy]"))
-    b.onclick = async () => {
-      const e = SAMPLE_DATA.find((x) => x.id === b.dataset.copy);
-      toast(await copyText(e.body) ? "已复制：" + (e.title || e.id) : "复制失败，请手动选取");
-    };
-  for (const b of $("grid").querySelectorAll("[data-fav]"))
-    b.onclick = () => {
-      const id = b.dataset.fav;
-      favs.has(id) ? favs.delete(id) : favs.add(id);
-      store.set([...favs]); render();
-    };
-}
-
-$("q").addEventListener("input", render);
-$("onlyCover").onclick = () => {
-  onlyCover = !onlyCover; $("onlyCover").classList.toggle("on", onlyCover); render();
-};
-$("onlyFav").onclick = () => {
-  onlyFav = !onlyFav; $("onlyFav").classList.toggle("on", onlyFav); render();
-};
-renderCats(); render();
+let DATA = BUILTIN_DATA.slice();
+const store={get(){try{return JSON.parse(localStorage.getItem("promptkit-favs")||"[]")}catch(e){return[]}},
+set(v){try{localStorage.setItem("promptkit-favs",JSON.stringify(v))}catch(e){}}};
+let favs=new Set(store.get()),category="",onlyCover=false,onlyFav=false;
+const openIds=new Set();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PALETTES=[["#ff6fae","#8b7cf6"],["#ff9ec7","#ffb84d"],["#5ec8e6","#8b7cf6"],["#3ecf9a","#5ec8e6"],["#ffb84d","#ff6fae"],["#8b7cf6","#5ec8e6"],["#ff6fae","#ffb84d"],["#3ecf9a","#8b7cf6"]];
+function palette(cat){let h=0;for(const c of String(cat||""))h=(h*31+c.codePointAt(0))>>>0;return PALETTES[h%PALETTES.length]}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1600)}
+async function copyText(text){try{await navigator.clipboard.writeText(text);return true}catch(e){
+const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(e2){}
+ta.remove();return ok}}
+function renderCats(){const cats=[""];for(const e of DATA)if(e.category&&!cats.includes(e.category))cats.push(e.category);
+$("cats").innerHTML=cats.map(c=>`<button class="chip${c===category?" on":""}" data-cat="${esc(c)}" type="button">${esc(c||"全部")}</button>`).join(" ");
+for(const b of $("cats").querySelectorAll("button"))b.onclick=()=>{category=b.dataset.cat;renderCats();render()}}
+function matches(e,q){if(category&&e.category!==category)return false;
+if(onlyCover&&!e.cover)return false;if(onlyFav&&!favs.has(e.id))return false;if(!q)return true;
+const hay=[e.id,e.title,e.category,...(e.tags||[]),e.body].join(" ").toLowerCase();
+return q.toLowerCase().split(/\s+/).filter(Boolean).every(t=>hay.includes(t))}
+function coverHtml(e){const[p1,p2]=palette(e.category);
+const ph=`<div class="ph" style="background:linear-gradient(135deg,${p1},${p2})"><div class="big">${esc(e.title||e.id)}</div><div class="cat">${esc(e.category||"未分类")}</div></div>`;
+return e.cover?ph+`<img src="${esc(e.cover)}" alt="${esc(e.title)} 封面" loading="lazy" onerror="this.remove()">`:ph}
+function render(){const q=$("q").value.trim();const list=DATA.filter(e=>matches(e,q));
+const wc=DATA.filter(e=>e.cover).length;
+$("stats").innerHTML=`共 <b>${DATA.length}</b> 条 · 有封面 <b>${wc}</b> · 待补 <b>${DATA.length-wc}</b> · 当前显示 <b>${list.length}</b>`;
+$("grid").innerHTML=list.length?list.map(e=>`<article class="card">
+<div class="cover">${coverHtml(e)}</div><div class="body">
+<div class="title">${esc(e.title||e.id)}</div>
+<div class="meta"><span>${esc(e.id)}</span>${e.category?`<span class="tag">${esc(e.category)}</span>`:""}${(e.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
+<div class="prompt${openIds.has(e.id)?" open":""}">${esc(e.body)}</div>
+<div class="actions">
+<button class="act copy" data-copy="${esc(e.id)}" type="button">复制提示词</button>
+<button class="act more" data-more="${esc(e.id)}" type="button">${openIds.has(e.id)?"收起":"展开"}</button>
+<button class="act fav${favs.has(e.id)?" on":""}" data-fav="${esc(e.id)}" type="button" aria-label="收藏">★</button>
+</div></div></article>`).join(""):`<div class="empty">没有匹配的提示词，换个关键词试试。</div>`;
+for(const b of $("grid").querySelectorAll("[data-copy]"))b.onclick=async()=>{
+const e=DATA.find(x=>x.id===b.dataset.copy);toast(await copyText(e.body)?"已复制："+(e.title||e.id):"复制失败，请手动选取")};
+for(const b of $("grid").querySelectorAll("[data-more]"))b.onclick=()=>{
+const id=b.dataset.more;openIds.has(id)?openIds.delete(id):openIds.add(id);render()};
+for(const b of $("grid").querySelectorAll("[data-fav]"))b.onclick=()=>{
+const id=b.dataset.fav;favs.has(id)?favs.delete(id):favs.add(id);store.set([...favs]);render()}}
+// ---- 导入：JSON（export_json 输出）或 PromptKit 文本格式，本地解析 ----
+function parseTxt(text){const entries=[];let cur=null,inBody=false;
+const push=()=>{if(cur){cur.body=cur.bodyLines.join("\n").trim();delete cur.bodyLines;entries.push(cur);cur=null}};
+for(const raw of text.split(/\r?\n/)){const line=raw.trim();
+if(line==="==="){push();inBody=false;continue}
+if(line.startsWith("## ")||line==="##"){push();const h=line.slice(2).trim();const i=h.indexOf("|");
+cur={id:i>=0?h.slice(0,i).trim():"",title:i>=0?h.slice(i+1).trim():h,category:"",cover:"",tags:[],body:"",bodyLines:[]};inBody=false;continue}
+if(!cur)continue;
+if(!inBody&&line==="---"){inBody=true;continue}
+if(!inBody){const m=line.match(/^(tags?|标签|category|分类|cover|封面)\s*[:：]\s*(.*)$/);
+if(m){const k=m[1],v=m[2].trim();
+if(k==="tags"||k==="tag"||k==="标签")cur.tags=v.split(/[,，、;；]/).map(s=>s.trim()).filter(Boolean);
+else if(k==="category"||k==="分类")cur.category=v;else cur.cover=v;continue}
+if(!line)continue;inBody=true}
+cur.bodyLines.push(raw)}
+push();
+entries.forEach((e,i)=>{if(!e.id)e.id="P"+(i+1)});return entries}
+$("importBtn").onclick=()=>$("file").click();
+$("file").addEventListener("change",async ev=>{const f=ev.target.files[0];if(!f)return;
+try{const text=await f.text();let list;
+if(f.name.toLowerCase().endsWith(".json")){list=JSON.parse(text);
+if(!Array.isArray(list))throw new Error("JSON 需为数组")}
+else list=parseTxt(text);
+list=list.filter(e=>e&&(e.title||e.body)).map((e,i)=>({id:String(e.id||("P"+(i+1))),title:String(e.title||""),category:String(e.category||""),cover:String(e.cover||""),tags:Array.isArray(e.tags)?e.tags.map(String):[],body:String(e.body||"")}));
+if(!list.length)throw new Error("没解析出条目");
+DATA=list;category="";openIds.clear();$("resetBtn").hidden=false;renderCats();render();
+toast("已导入 "+list.length+" 条（仅本地展示）")}catch(err){toast("导入失败："+err.message)}
+ev.target.value=""});
+$("resetBtn").onclick=()=>{DATA=BUILTIN_DATA.slice();category="";openIds.clear();
+$("resetBtn").hidden=true;renderCats();render();toast("已恢复内置原创库")};
+$("q").addEventListener("input",render);
+$("onlyCover").onclick=()=>{onlyCover=!onlyCover;$("onlyCover").classList.toggle("on",onlyCover);render()};
+$("onlyFav").onclick=()=>{onlyFav=!onlyFav;$("onlyFav").classList.toggle("on",onlyFav);render()};
+renderCats();render();
 </script>
 </body>
 </html>
