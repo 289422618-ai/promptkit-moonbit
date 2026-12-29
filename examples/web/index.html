@@ -137,15 +137,45 @@ h1{font-weight:800;letter-spacing:-.02em}
 .row .copy{font-weight:800;letter-spacing:.02em}
 .row button:not(.copy){color:var(--mut)}
 .stylecard .cp{font-weight:800}
+
+/* 0.8.0 页签/一句话生成/文字排版 */
+.tabs{display:flex;gap:8px;margin:14px 0 4px;background:rgba(255,255,255,.75);border:1px solid #f6d7e6;border-radius:16px;padding:5px}
+.tabs button{flex:1;border:0;background:transparent;border-radius:12px;padding:11px 6px;font-size:15px;font-weight:700;color:var(--mut);cursor:pointer}
+.tabs button.on{background:linear-gradient(135deg,var(--pink),var(--lav));color:#fff;box-shadow:0 6px 16px rgba(255,111,174,.35)}
+.gen{background:#fff;border:1px solid #f6d7e6;border-radius:20px;padding:18px;margin-top:12px;box-shadow:0 10px 30px rgba(255,111,174,.10)}
+.gen h2{margin:0 0 4px;font-size:20px;letter-spacing:-.01em}
+.gen .hint{color:var(--mut);font-size:13.5px;line-height:1.6;margin:0 0 14px}
+.gen textarea{width:100%;box-sizing:border-box;border:1.5px solid #f3c9dd;border-radius:14px;padding:13px 14px;font-size:16px;line-height:1.6;font-family:inherit;resize:vertical;background:#fffafd}
+.gen textarea:focus{outline:2px solid var(--pink);outline-offset:1px}
+.glabel{font-size:13px;font-weight:800;color:var(--mut);margin:16px 0 8px}
+.gopts{display:flex;flex-wrap:wrap;gap:8px}
+.gopts button{border:1.5px solid #f3c9dd;background:#fff;border-radius:999px;padding:8px 15px;font-size:14px;font-weight:600;cursor:pointer;color:#4a3a58}
+.gopts button.on{background:var(--lav);border-color:var(--lav);color:#fff}
+.gen .go{width:100%;margin-top:20px;padding:15px;font-size:16px;border-radius:14px}
+.genout{margin-top:16px;background:#fffafd;border:1px solid #f6d7e6;border-radius:14px;padding:15px 16px;font-size:14.5px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
+.genout .sec{color:#e14f8f;font-weight:800}
+.genrow{display:flex;gap:10px;margin-top:12px}.genrow button{flex:1;padding:12px;border-radius:12px;font-size:15px}
+.mineitem{background:#fff;border:1px solid #f6d7e6;border-radius:16px;padding:14px 16px;margin-top:10px}
+.mineitem h3{margin:0 0 6px;font-size:15.5px;line-height:1.45}
+.mineitem p{margin:0;color:var(--mut);font-size:13.5px;line-height:1.65;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+/* 文字排版 */
+.card h3{line-height:1.42;letter-spacing:-.01em;word-break:break-word}
+.card pre{line-height:1.72;font-size:13.8px;letter-spacing:.01em}
+.card pre .sec{color:#e14f8f;font-weight:800}
+.tag{font-size:12px;padding:4px 10px}
+.sub{font-size:13.8px}
+.empty{color:var(--mut);font-size:15px;line-height:1.7;padding:36px 10px;text-align:center}
 </style>
 </head>
 <body><div class="wrap">
 <header class="hero">
 <div class="logo"><svg viewBox="0 0 48 48" fill="none"><path d="M10 6l4 8M38 6l-4 8" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="27" r="15" fill="#fff"/><circle cx="18.5" cy="26" r="2.4" fill="#33263d"/><circle cx="29.5" cy="26" r="2.4" fill="#33263d"/><path d="M20 32q4 3.5 8 0" stroke="#ff6fae" stroke-width="2.6" stroke-linecap="round" fill="none"/><circle cx="14" cy="31" r="2.6" fill="#ffb3d1"/><circle cx="34" cy="31" r="2.6" fill="#ffb3d1"/></svg></div>
 <div><h1>PromptKit <em>提示词小屋</em></h1>
-<p class="sub">内置 205 条提示词 + 30 条原创风格示例 · 195 条已配封面（187 张图，8 条同系列复用），10 条封面待定 · 按封面挑提示词，一键复制 · 可导入自己的提示词库（本地解析，不上传）</p></div>
+<p class="sub">205 条提示词 + 30 条原创风格示例 · 按封面挑，一键复制 · 也能一句话生成，或导入自己的库（本地解析，不上传）</p></div>
 </header>
 <div class="stats" id="stats"></div>
+<nav class="tabs"><button id="tabBtnLib" class="on" type="button">提示词库</button><button id="tabBtnGen" type="button">一句话生成</button><button id="tabBtnMine" type="button">我的</button></nav>
+<div id="tabLib">
 <div class="bar">
 <div class="search">
 <label class="searchbox"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg>
@@ -169,6 +199,20 @@ h1{font-weight:800;letter-spacing:-.02em}
 <div class="grid" id="grid"></div>
 <button class="btn btn-pink more" id="more" type="button">加载更多</button>
 <section class="stylesec"><h2>风格预设</h2><p class="hint">原库真有该画风的才筛进来，没有的靠每种 3 条原创示例补上 · 想做该风格，复制风格码粘到任意提示词末尾</p><div class="stylegrid" id="stylegrid"></div></section>
+</div>
+<div id="tabGen" hidden><section class="gen">
+<h2>一句话，扩成完整提示词</h2>
+<p class="hint">写下你的想法，选好风格、时长、画幅和运镜，本地拼成带人物、场景、动作分段和负面提示词的完整版，不调用付费模型。</p>
+<textarea id="idea" rows="3" placeholder="比如：雨夜便利店门口，女孩回头看镜头"></textarea>
+<div class="glabel">风格</div><div class="gopts" id="genStyles"></div>
+<div class="glabel">时长</div><div class="gopts" id="genDur"></div>
+<div class="glabel">画幅</div><div class="gopts" id="genAspect"></div>
+<div class="glabel">运镜</div><div class="gopts" id="genCam"></div>
+<button class="btn btn-pink go" id="genGo" type="button">生成完整提示词</button>
+<div id="genResult" hidden><div class="genout" id="genOut"></div>
+<div class="genrow"><button class="btn btn-ghost" id="genSave" type="button">存到我的</button><button class="btn btn-pink" id="genCopy" type="button">复制提示词</button></div></div>
+</section></div>
+<div id="tabMine" hidden><section class="gen"><h2>我的</h2><p class="hint" id="mineHint"></p><div id="mineList"></div></section></div>
 <p class="foot">PromptKit（MoonBit）演示 UI · 内置 205 条为作者本人提示词 · 封面为本项目生成 · 10 条封面待定 · 点封面展开全文 · 搜索多词 AND · 收藏保存在本机浏览器</p>
 </div><div class="toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="#3ecf9a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg><span id="toastText">已复制，去生成吧</span></div>
 <script src="covers-1.js"></script>
@@ -2885,6 +2929,9 @@ set(v){try{localStorage.setItem("promptkit-favs",JSON.stringify(v))}catch(e){}}}
 let favs=new Set(store.get()),category="",tag="",styleSel="",onlyCover=false,onlyFav=false,shown=30;
 const openIds=new Set();
 const $=id=>document.getElementById(id);
+const TAG_CN={Chinese:"中文",English:"英文","needs-reference":"需参考图","no-reference":"无需参考图",photoreal:"写实",anime:"动漫"};
+const tagCn=t=>TAG_CN[t]||t;
+const fmtBody=b=>esc(b).replace(/\*\*([^*\n]+)\*\*/g,'<span class="sec">$1</span>');
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const PALETTES=[["#ff6fae","#8b7cf6"],["#ff9ec7","#ffb84d"],["#5ec8e6","#8b7cf6"],["#3ecf9a","#5ec8e6"],["#ffb84d","#ff6fae"],["#8b7cf6","#5ec8e6"],["#ff6fae","#ffb84d"],["#3ecf9a","#8b7cf6"]];
 function palette(cat){let h=0;for(const c of String(cat||""))h=(h*31+c.codePointAt(0))>>>0;return PALETTES[h%PALETTES.length]}
@@ -2894,7 +2941,7 @@ const ta=document.createElement("textarea");ta.value=text;ta.style.position="fix
 document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(e2){}
 ta.remove();return ok}}
 function renderCats(){const countBy=f=>{const m=new Map();DATA.forEach(e=>f(e).forEach(k=>{if(k)m.set(k,(m.get(k)||0)+1)}));return[...m].sort((a,b)=>b[1]-a[1])};
-const mk=(el,items,cur,set)=>{el.innerHTML='<span class="flabel">'+(el.id==="cats"?"分类":"标签")+'</span>'+items.map(([k,n])=>`<button class="chip${k===cur?" on":""}" data-k="${esc(k)}" type="button">${esc(k)}<b>${n}</b></button>`).join("");
+const mk=(el,items,cur,set)=>{el.innerHTML='<span class="flabel">'+(el.id==="cats"?"分类":"标签")+'</span>'+items.map(([k,n])=>`<button class="chip${k===cur?" on":""}" data-k="${esc(k)}" type="button">${esc(tagCn(k))}<b>${n}</b></button>`).join("");
 for(const b of el.querySelectorAll("button"))b.onclick=()=>{set(b.dataset.k===cur?"":b.dataset.k);shown=30;renderCats();render()}};
 mk($("cats"),countBy(e=>[e.category]),category,v=>category=v);
 mk($("tags"),countBy(e=>e.tags||[]).slice(0,18),tag,v=>tag=v);
@@ -2938,10 +2985,10 @@ $("grid").innerHTML=page.length?page.map((e,idx)=>`<article class="card${openIds
 <div class="cover" data-cover="${esc(e.id)}">${coverHtml(e,idx)}</div>
 <div class="card-body">
 <div class="card-top"><span class="id">${esc(e.id)}</span><h3>${esc(e.title||e.id)}</h3><button class="fav${favs.has(e.id)?" on":""}" data-fav="${esc(e.id)}" type="button" aria-label="收藏"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z"/></svg></button></div>
-<div class="tags"><span class="tag cat">${/^ST\d+-/.test(e.id)?"原创示例":(styleSel?"原库匹配":"原库")}</span>${e.category?`<span class="tag cat">${esc(e.category)}</span>`:""}${(e.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
-<pre>${esc(e.body)}</pre>
+<div class="tags"><span class="tag cat">${/^ST\d+-/.test(e.id)?"原创示例":(styleSel?"原库匹配":"原库")}</span>${e.category?`<span class="tag cat">${esc(e.category)}</span>`:""}${(e.tags||[]).map(t=>`<span class="tag">${esc(tagCn(t))}</span>`).join("")}</div>
+<pre>${fmtBody(e.body)}</pre>
 <div class="row"><button data-more="${esc(e.id)}" type="button">${openIds.has(e.id)?"收起":"展开全文"}</button><button class="copy" data-copy="${esc(e.id)}" type="button">复制提示词</button></div>
-</div></article>`).join(""):`<div class="empty" style="grid-column:1/-1">没有找到，换个词或重置筛选试试</div>`;
+</div></article>`).join(""):`<div class="empty" style="grid-column:1/-1">没找到符合的，换个词，或者把筛选清掉再看看</div>`;
 if(oldPos.size&&!matchMedia("(prefers-reduced-motion: reduce)").matches){for(const c of $("grid").children){const o=oldPos.get(c.id);if(!o)continue;const n=c.getBoundingClientRect(),dx=o.left-n.left,dy=o.top-n.top;
 if(dx||dy){c.style.animation="none";c.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:"none"}],{duration:380,easing:"cubic-bezier(.16,1,.3,1)"})}}}
 $("more").style.display=list.length>shown?"block":"none";
@@ -2990,6 +3037,45 @@ $("more").onclick=()=>{shown+=30;render()};
 $("random").onclick=()=>{const list=DATA.filter(e=>matches(e,$("q").value.trim()));if(!list.length)return;const e=list[Math.floor(Math.random()*list.length)];openIds.add(e.id);const i=list.indexOf(e);if(i>=shown)shown=i+1;render();const el=document.getElementById("card-"+e.id);if(el)el.scrollIntoView({behavior:"smooth",block:"center"})};
 $("onlyCover").onclick=()=>{onlyCover=!onlyCover;shown=30;$("onlyCover").classList.toggle("on",onlyCover);render()};
 $("onlyFav").onclick=()=>{onlyFav=!onlyFav;shown=30;$("onlyFav").classList.toggle("on",onlyFav);render()};
+
+// ---- 页签 / 一句话生成 / 我的（0.8.0，本地模板，不调付费模型） ----
+const mineStore={get(){try{return JSON.parse(localStorage.getItem("promptkit-mine")||"[]")}catch(e){return[]}},
+set(v){try{localStorage.setItem("promptkit-mine",JSON.stringify(v))}catch(e){}}};
+let mine=mineStore.get();
+function showTab(name){for(const [btn,sec] of [["tabBtnLib","tabLib"],["tabBtnGen","tabGen"],["tabBtnMine","tabMine"]]){
+$(btn).classList.toggle("on",sec===name);$(sec).hidden=sec!==name}
+$("tabBtnMine").textContent="我的"+(mine.length?`(${mine.length})`:"");
+if(name==="tabMine")renderMine()}
+$("tabBtnLib").onclick=()=>showTab("tabLib");
+$("tabBtnGen").onclick=()=>showTab("tabGen");
+$("tabBtnMine").onclick=()=>showTab("tabMine");
+const GEN_STYLES=[{id:"cinematic",name:"电影感剧情",kw:"电影感光影，浅景深，真实皮肤质感",params:""},
+...STYLES.map(st=>({id:st.id,name:st.name,kw:st.kw,params:st.params}))];
+let genStyle="cinematic",genDur="10秒",genAspect="9:16",genCam="缓慢推进",genText="";
+function optRow(el,items,cur,set){$(el).innerHTML=items.map(([v,t])=>`<button type="button" data-v="${esc(v)}" class="${v===cur?"on":""}">${esc(t)}</button>`).join("");
+for(const b of $(el).querySelectorAll("button"))b.onclick=()=>{set(b.dataset.v);renderGenOpts()}}
+function renderGenOpts(){
+optRow("genStyles",GEN_STYLES.map(x=>[x.id,x.name]),genStyle,v=>genStyle=v);
+optRow("genDur",[["5秒","5秒"],["10秒","10秒"],["15秒","15秒"]],genDur,v=>genDur=v);
+optRow("genAspect",[["9:16","9:16 竖屏"],["16:9","16:9 横屏"],["1:1","1:1 方图"],["3:4","3:4"]],genAspect,v=>genAspect=v);
+optRow("genCam",[["固定机位","固定机位"],["缓慢推进","缓慢推进"],["环绕主体","环绕主体"],["手持跟随","手持跟随"],["拉远收尾","拉远收尾"]],genCam,v=>genCam=v)}
+renderGenOpts();showTab("tabLib");
+$("genGo").onclick=()=>{const idea=$("idea").value.trim();
+if(!idea){toast("先写一句话想法");$("idea").focus();return}
+const st=GEN_STYLES.find(x=>x.id===genStyle);
+genText=`【一句话】${idea}\n\n**人物：** 以「${idea}」为主体，人物长相、发型、服装全程保持一致，表情自然，动作连贯不跳切。\n\n**场景：** 围绕主体展开的真实环境，光线方向统一，背景细节服务于氛围，不抢主体。\n\n**动作：** ${genDur}内完成一个完整动作弧线：开场建立画面，中段主体动作与眼神落点，结尾停在情绪最满的一帧。\n\n**风格：** ${st.name}，${st.kw}。\n\n**镜头：** ${genAspect} 画幅，${genCam}，单镜头连续画面，不拼接、不变色。\n\n**负面提示词：** 不要字幕，不要水印，不要多余人物，不要脸部变形，不要多手指，不要画面闪烁。${st.params?"\n\n**风格码：** "+st.params:""}`;
+$("genOut").innerHTML=fmtBody(genText);$("genResult").hidden=false;
+$("genResult").scrollIntoView({behavior:"smooth",block:"nearest"})};
+$("genCopy").onclick=async()=>toast(await copyText(genText)?"已复制，去生成吧":"复制失败，请手动选取");
+$("genSave").onclick=()=>{if(!genText)return;mine.unshift({title:$("idea").value.trim(),body:genText,at:Date.now()});
+mineStore.set(mine);showTab("tabGen");toast("已存到我的")};
+function renderMine(){const favItems=DATA.filter(e=>favs.has(e.id));
+$("mineHint").textContent=(mine.length||favItems.length)?"你生成存下的和收藏的都在这里，保存在本机。":"还没有存下的。去「一句话生成」写一条，或在提示词库点星标收藏。";
+$("mineList").innerHTML=mine.map((m,i)=>`<div class="mineitem"><h3>${esc(m.title)}</h3><p>${esc(m.body)}</p><div class="genrow"><button class="btn btn-ghost" data-mdel="${i}" type="button">删除</button><button class="btn btn-pink" data-mcopy="${i}" type="button">复制</button></div></div>`).join("")
++favItems.map(e=>`<div class="mineitem"><h3>★ ${esc(e.title||e.id)}</h3><p>${esc(e.body)}</p><div class="genrow"><button class="btn btn-pink" data-fcopy="${esc(e.id)}" type="button">复制提示词</button></div></div>`).join("");
+for(const b of $("mineList").querySelectorAll("[data-mcopy]"))b.onclick=async()=>toast(await copyText(mine[+b.dataset.mcopy].body)?"已复制":"复制失败");
+for(const b of $("mineList").querySelectorAll("[data-mdel]"))b.onclick=()=>{mine.splice(+b.dataset.mdel,1);mineStore.set(mine);showTab("tabMine")};
+for(const b of $("mineList").querySelectorAll("[data-fcopy]"))b.onclick=async()=>{const e=DATA.find(x=>x.id===b.dataset.fcopy);toast(await copyText(e.body)?"已复制":"复制失败")}}
 renderCats();render();
 </script>
 </body>
