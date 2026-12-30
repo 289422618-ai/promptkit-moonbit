@@ -4,7 +4,7 @@
 >
 > MoonBit 线上开源黑客松 2026–2027 · 十二月赛参赛项目（报名初审已通过）
 >
-> 作者：San's · 许可证：MIT · 版本：0.7.1
+> 作者：San's · 许可证：MIT · 版本：0.8.2
 
 一个零依赖的 MoonBit 库 + 可运行示例，用来管理纯文本提示词库：
 解析、搜索、按标签/分类筛选、提取并填充 `{{变量}}`、去重、校验、
@@ -28,7 +28,7 @@ moon version
 
 ```bash
 moon run cmd/main   # 可运行示例：解析→搜索→填充→导出 JSON
-moon test           # 23 个黑盒测试
+moon test           # 24 个黑盒测试
 moon run cmd/library # 用库本身校验内置 72 条原创示例库
 moon run cmd/styles  # 校验 10 种风格预设与 30 条原创风格示例
 moon check          # 类型检查
@@ -194,8 +194,10 @@ let prompt = @promptkit.style_prompt(styles[5], "教室窗边的少女")
 `ST10-03`），见 `examples/styles-library.txt`，可用
 `moon run cmd/styles` 以库本身解析校验（validate 0 问题）。
 Web UI 里可按风格筛选（分类/标签下面一行风格 chips，与搜索叠加），
-风格卡片点选即筛选，参数一键复制；205 条按题材/画风映射到最接近的
-风格，30 条原创示例标明「原创风格示例」。
+风格卡片点选即筛选，参数一键复制；205 条严格匹配——正文真有该画风
+关键词的才归入该风格，不按分类凑数（负面词里的画风词不算），没有或
+较少的风格由每种 3 条原创示例补齐，卡片标明来源（原库匹配/原创
+示例）；想用某种风格时，风格码可单独复制粘到任意提示词末尾。
 
 ## Web 演示 UI
 
@@ -204,8 +206,15 @@ Web UI 里可按风格筛选（分类/标签下面一行风格 chips，与搜索
 （原仓库 apimodels/muse-video-prompts，同为作者账号）与本项目生成的
 187 张封面缩略图（内嵌于 `examples/web/covers-*.js`，8 条同系列复用代表图，
 10 条封面待定显示占位并标注），搜索（多词 AND，与 `search_all` 一致）、
-分类/标签筛选、只看有封面、收藏、随机一条、详情展开、一键复制提示词。卡片封面位用
+分类/标签/风格筛选、只看有封面、收藏、随机一条、详情展开、一键复制提示词。卡片封面位用
 条目的 `cover` 字段；72 条原创示例库仍在 `examples/library.txt`。
+内置共 235 条（205 条 + 30 条原创风格示例）。
+
+顶部三个页签：「提示词库」浏览筛选；「一句话生成」输入一句想法，
+选风格（电影感剧情 + 10 种风格预设，带风格码）、时长、画幅、运镜，
+本地模板扩成带人物/场景/动作/风格/镜头/负面分段的完整提示词
+（库函数 `expand_idea`，不调用模型），可复制；「我的」保存自存的
+生成结果与收藏（本机保存）。
 
 导入自己的库：点「导入我的库」选 `.txt`（PromptKit 文本格式）或
 `.json`（`export_json` 输出），页面在本地解析展示，不上传任何数据；
@@ -241,14 +250,18 @@ Web UI 里可按风格筛选（分类/标签下面一行风格 chips，与搜索
 moon.mod                 模块声明（sans/promptkit）
 promptkit.mbt            核心库：解析/搜索/填充/校验/导出
 analytics.mbt            分析模块：多词搜索/频次表/变量索引
+styles.mbt               风格预设：10 种风格/推荐/风格提示词/一句话生成 expand_idea
 promptkit_test.mbt       核心黑盒测试（11 个）
 analytics_test.mbt       分析模块黑盒测试（4 个）
 cover_test.mbt           封面支持黑盒测试（4 个）
+styles_test.mbt          风格预设黑盒测试（5 个）
 cmd/main/main.mbt        可运行示例
 examples/sample.txt      样例提示词库（格式演示）
 examples/library.txt     72 条原创示例库（12 分类）
+examples/styles-library.txt 30 条原创风格示例（10 种 × 3）
 cmd/library/main.mbt    用库校验原创示例库
-examples/web/index.html  Web 演示 UI（205 条 + 封面，数据同 export_json）
+cmd/styles/main.mbt     用库校验风格预设与原创风格示例
+examples/web/index.html  Web 演示 UI（235 条 + 封面，数据同 export_json）
 examples/web/covers-*.js   187 张封面缩略图（base64 内嵌，离线可看）
 CHANGELOG.md             更新记录
 CONTRIBUTING.md          参与贡献说明
