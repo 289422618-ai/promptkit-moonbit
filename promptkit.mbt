@@ -361,6 +361,79 @@ pub fn extract_variables(body : String) -> Array[String] {
 }
 
 ///|
+/// Rewrite natural placeholders `【名称】` / `［名称］` (the way people
+/// jot "fill this in" inside a prompt) into `{{名称}}`, so
+/// `extract_variables` and `fill_template` can see them. Existing
+/// `{{variables}}`, empty brackets and unclosed brackets are left
+/// untouched, so normalising an already-normalised body is a no-op.
+pub fn normalize_placeholders(body : String) -> String {
+  let out = StringBuilder()
+  let mut rest = body
+  while true {
+    // Earliest opening bracket of either kind.
+    let mut open = -1
+    let mut close_mark = ""
+    match rest.find("【") {
+      Some(i) => {
+        open = i
+        close_mark = "】"
+      }
+      None => ()
+    }
+    match rest.find("［") {
+      Some(i) =>
+        if open < 0 || i < open {
+          open = i
+          close_mark = "］"
+        }
+      None => ()
+    }
+    if open < 0 {
+      out.write_string(rest)
+      break
+    }
+    let after = rest[open + 1:].to_owned()
+    match after.find(close_mark) {
+      None => {
+        out.write_string(rest)
+        break
+      }
+      Some(close) => {
+        let name = trimmed(after[0:close].to_owned())
+        out.write_string(rest[0:open].to_owned())
+        if name.is_empty() || name.contains("{{") {
+          // Not a placeholder: keep the original bracket pair as-is.
+          out.write_string(rest[open:open + 1 + close + 1].to_owned())
+        } else {
+          out.write_string("{{" + name + "}}")
+        }
+        rest = after[close + 1:].to_owned()
+      }
+    }
+  }
+  out.to_string()
+}
+
+///|
+/// A copy of the library with every body run through
+/// `normalize_placeholders`; ids, titles, tags, categories and covers
+/// are unchanged, and the input array is untouched.
+pub fn normalize_library(entries : Array[Entry]) -> Array[Entry] {
+  let result : Array[Entry] = []
+  for entry in entries {
+    result.push({
+      id: entry.id,
+      title: entry.title,
+      category: entry.category,
+      tags: entry.tags,
+      cover: entry.cover,
+      body: normalize_placeholders(entry.body),
+    })
+  }
+  result
+}
+
+///|
 /// Replace every `{{variable}}` with its value from `values`.
 /// Variables without a value keep their original placeholder and are
 /// reported in `missing`, so a half-filled prompt is never silent.

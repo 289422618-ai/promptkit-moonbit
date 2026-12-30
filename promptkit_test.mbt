@@ -147,3 +147,33 @@ test "json export escapes quotes, backslashes and newlines" {
   assert_true(json.has_prefix("[\n"))
   assert_true(json.has_suffix("]\n"))
 }
+
+///|
+test "normalize: natural placeholders become variables" {
+  let body = "【人物】在［城市］看向镜头，{{镜头}}固定，【人物】微笑"
+  let normalized = @promptkit.normalize_placeholders(body)
+  assert_eq(normalized, "{{人物}}在{{城市}}看向镜头，{{镜头}}固定，{{人物}}微笑")
+  assert_eq(@promptkit.extract_variables(normalized), ["人物", "城市", "镜头"])
+  // Idempotent: normalising again changes nothing.
+  assert_eq(@promptkit.normalize_placeholders(normalized), normalized)
+}
+
+///|
+test "normalize: empty, unclosed and plain brackets stay untouched" {
+  assert_eq(@promptkit.normalize_placeholders("【】空括号"), "【】空括号")
+  assert_eq(@promptkit.normalize_placeholders("【未闭合"), "【未闭合")
+  assert_eq(@promptkit.normalize_placeholders("没有占位"), "没有占位")
+}
+
+///|
+test "normalize library then fill, missing still reported" {
+  let entries = @promptkit.parse_library(
+    "## A | One\ntags: t\n---\n【角色】走进【场景】\n",
+  )
+  let normalized = @promptkit.normalize_library(entries)
+  assert_eq(normalized[0].body, "{{角色}}走进{{场景}}")
+  assert_eq(normalized[0].id, "A")
+  let filled = @promptkit.fill_template(normalized[0].body, { "角色": "少女" })
+  assert_eq(filled.text, "少女走进{{场景}}")
+  assert_eq(filled.missing, ["场景"])
+}

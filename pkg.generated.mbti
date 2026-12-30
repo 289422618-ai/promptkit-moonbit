@@ -18,6 +18,8 @@ pub fn entries_with_variables(Array[Entry]) -> Array[Entry]
 
 pub fn entries_without_variables(Array[Entry]) -> Array[Entry]
 
+pub fn expand_idea(String, Style?, String, String, String) -> String
+
 pub fn export_json(Array[Entry]) -> String
 
 pub fn export_markdown(Array[Entry]) -> String
@@ -39,6 +41,10 @@ pub fn find_by_id(Array[Entry], String) -> Entry?
 pub fn find_style(String) -> Style?
 
 pub fn json_escape(String) -> String
+
+pub fn normalize_library(Array[Entry]) -> Array[Entry]
+
+pub fn normalize_placeholders(String) -> String
 
 pub fn parse_library(String) -> Array[Entry]
 

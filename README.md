@@ -4,7 +4,7 @@
 >
 > MoonBit 线上开源黑客松 2026–2027 · 十二月赛参赛项目（报名初审已通过）
 >
-> 作者：San's · 许可证：MIT · 版本：0.8.2
+> 作者：San's · 许可证：MIT · 版本：0.8.3
 
 一个零依赖的 MoonBit 库 + 可运行示例，用来管理纯文本提示词库：
 解析、搜索、按标签/分类筛选、提取并填充 `{{变量}}`、去重、校验、
@@ -28,7 +28,7 @@ moon version
 
 ```bash
 moon run cmd/main   # 可运行示例：解析→搜索→填充→导出 JSON
-moon test           # 24 个黑盒测试
+moon test           # 27 个黑盒测试
 moon run cmd/library # 用库本身校验内置 72 条原创示例库
 moon run cmd/styles  # 校验 10 种风格预设与 30 条原创风格示例
 moon check          # 类型检查
@@ -115,6 +115,7 @@ cover: covers/EX01.webp
 | `filter_by_tag` / `filter_by_category` | 精确筛选（大小写不敏感） |
 | `filter_with_cover` / `filter_without_cover` | 有封面条目 / 待补封面清单（0.3.0 新增） |
 | `find_by_id(entries, id)` | 按编号查找，返回 `Entry?` |
+| `normalize_placeholders(body)` / `normalize_library(entries)` | 把自然占位 `【人物】`/`［城市］` 规范化为 `{{人物}}`，之后可提取/填充；已有变量、空括号、未闭合括号不动，重复规范化无副作用 |
 | `extract_variables(body)` | 提取 `{{变量}}` 名，去重保序 |
 | `fill_template(body, values)` | 填充变量；缺失的保留占位符并在 `missing` 里报告 |
 | `dedupe(entries)` | 按正文去重（空正文按标题），保留首条 |
